@@ -106,7 +106,22 @@ button,input{font:inherit;color:inherit}
 .note{background:#F3F2F0;border-left:4px solid #822336;padding:10px 14px;margin:10px 0}
 .write{border-bottom:1px solid #9A979D;height:28px}
 .b-foot{margin-top:28px;font-size:12px;color:#5C5960}
+.rb-row{border:1px solid #CFCDD1;border-radius:4px;padding:12px 14px;margin:12px 0;break-inside:avoid}
+.rb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rb-head h3{margin:0!important;font-size:18px!important}
+.rb-code{font-size:12.5px;font-weight:700;color:#5C5960}
+.rb-pr{font-size:12px;font-weight:700;color:#822336;border:1.5px solid #822336;border-radius:3px;padding:0 5px}
+.rb-crit{margin:4px 0 10px!important;font-size:14.5px}
+.rb-lv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.rb-lv{grid-template-columns:1fr 1fr}}
+@media (max-width:420px){.rb-lv{grid-template-columns:1fr}}
+.rb-l{border:1px solid #E2E0E4;border-radius:3px;padding:8px 10px;font-size:13.5px;line-height:1.4}
+.rb-l.m{background:#F5E9EC;border-color:#822336}
+.rb-n{font-size:12px;font-weight:700;color:#5C5960;margin-bottom:2px}
+.rb-n b{font-family:"Archivo",sans-serif;font-size:20px;color:#822336;margin-right:3px}
 @media print{
+  .rb-lv{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rb-l{font-size:9.5pt}
   @page{size:letter;margin:.5in}
   body{background:#fff}
   .noprint{display:none!important}
@@ -319,6 +334,54 @@ const STYLES = [
   avoid:"A second hue sneaking in."}
 ];
 
+/* ============ Rubric (from the Project & Rubric Builder) ============ */
+const RUBRIC = [
+ {
+  "label": "Style & Grid Execution",
+  "code": "GA1.4",
+  "std": "Creating & Modifying Visual Elements",
+  "primary": true,
+  "crit": "Photoshop artwork shows the assigned style’s three hallmarks and lines up with the 5×5 grid as the brief describes",
+  "d4": "All three hallmarks are unmistakable; Pen/shape work and style techniques combine into polished, original artwork, and the grid clearly strengthens the composition",
+  "d3": "Artwork shows all three style hallmarks, includes at least one accurate Pen tool or shape-tool element and one listed style technique, and key edges align to the grid as described",
+  "d2": "Style reads only partly (1–2 hallmarks), tool work has errors (rough paths, misaligned shapes), or grid alignment is inconsistent",
+  "d1": "Style is not recognizable, or the artwork is incomplete or needed constant help with tools"
+ },
+ {
+  "label": "Audience & Typography",
+  "code": "GA1.1",
+  "std": "Working in the Design Industry",
+  "primary": false,
+  "crit": "Poster communicates the film to a teen audience through a clear text-row hierarchy, a design rationale, and imagery that follows the image rule",
+  "d4": "Rationale justifies style, motif, and type choices for this film and audience; hierarchy reads instantly; every outside source is licensed and logged",
+  "d3": "Text row has all four required items with clear hierarchy (title largest); rationale names the audience and purpose; no official art, stills, or actor likenesses; outside images are logged",
+  "d2": "Hierarchy is unclear or a required text item is missing, the rationale is vague, or the source log is incomplete",
+  "d1": "Ignores audience or purpose, or uses official poster art, film stills, or actor likenesses"
+ },
+ {
+  "label": "Smart Object Workflow",
+  "code": "GA1.3",
+  "std": "Organizing Documents",
+  "primary": false,
+  "crit": "All artwork is built non-destructively inside the template’s intact Smart Object",
+  "d4": "Smart Filters, masks, and adjustment layers are used seamlessly; the file is fully editable and could be handed to another designer",
+  "d3": "All art is inside the intact Smart Object; layers are named and grouped; at least one layer mask and one adjustment layer are used; type stays live",
+  "d2": "File is partly organized, or relies on destructive edits (erasing, rasterizing layers or type)",
+  "d1": "Smart Object is rasterized or flattened, or layers are unnamed and disorganized"
+ },
+ {
+  "label": "Export Package",
+  "code": "GA1.5",
+  "std": "Publishing Digital Artwork",
+  "primary": false,
+  "crit": "Poster is exported correctly for print and for the web",
+  "d4": "Explains and justifies the export choices for each destination and catches problems before submitting",
+  "d3": "Print and web files are exported with the correct color mode, resolution, and format for each destination",
+  "d2": "Exports have errors (such as RGB for print, low resolution, or the wrong format)",
+  "d1": "Exports are missing or unusable"
+ }
+];
+
 /* ============ Style thumbnails (original, abstract) ============ */
 const THUMBS = {
  swiss:`<rect width="110" height="170" fill="#F3F3F1"/><rect x="8" y="14" width="56" height="7" fill="#151416"/><rect x="8" y="25" width="40" height="7" fill="#151416"/><rect x="8" y="36" width="48" height="7" fill="#151416"/><rect x="60" y="70" width="42" height="80" fill="#151416"/><rect x="40" y="96" width="16" height="16" fill="#D7262E"/><rect x="8" y="140" width="26" height="3" fill="#888"/><rect x="8" y="146" width="20" height="3" fill="#888"/>`,
@@ -456,6 +519,11 @@ function briefHTML(f,s,name){
 </ul>
 <p><b>My tagline idea:</b></p><div class="write"></div>
 <p style="margin-top:14px"><b>My two motifs:</b></p><div class="write"></div></section>
+
+<section class="b-sec"><h2>How you’ll be scored</h2>
+<p>Each row is scored 4-3-2-1 and entered as its own assignment. <b>Aim for a 3:</b> that means you met the standard on your own. A 4 goes beyond, with professional-quality work or ideas pushed further. Your style is <b>${esc(s.name)}</b>, so “the three hallmarks” means the ones listed in your style section.</p>
+${RUBRIC.map(r=>`<div class="rb-row"><div class="rb-head"><h3>${esc(r.label)}</h3><span class="rb-code">${esc(r.code)} ${esc(r.std)}</span>${r.primary?'<span class="rb-pr">Primary score</span>':''}</div><p class="rb-crit">${esc(r.crit)}</p><div class="rb-lv">${[["4","Exceeds",r.d4,""],["3","Meets",r.d3," m"],["2","Approaching",r.d2,""],["1","Below",r.d1,""]].map(l=>`<div class="rb-l${l[3]}"><div class="rb-n"><b>${l[0]}</b>${l[1]}</div>${esc(l[2])}</div>`).join("")}</div></div>`).join("")}
+</section>
 
 <p class="b-foot">Toppenish High School CTE, ${esc(CONFIG.course)}. Standards are scored 4-3-2-1. Deadlines and work habits are scored separately under 21C.</p>`;
 }
