@@ -105,6 +105,7 @@ button,input{font:inherit;color:inherit}
 .check li::before{content:"";position:absolute;left:-22px;top:4px;width:13px;height:13px;border:2px solid #151416;border-radius:2px}
 .note{background:#F3F2F0;border-left:4px solid #822336;padding:10px 14px;margin:10px 0}
 .write{border-bottom:1px solid #9A979D;height:28px}
+.trailer a{color:#822336;font-weight:700;overflow-wrap:anywhere}
 .b-foot{margin-top:28px;font-size:12px;color:#5C5960}
 .rb-row{border:1px solid #CFCDD1;border-radius:4px;padding:12px 14px;margin:12px 0;break-inside:avoid}
 .rb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -249,6 +250,25 @@ const FILMS = [
   themes:"evolution, technology, the unknown",
   motifs:"a black monolith, a glowing red camera eye, a spinning space station, planets aligning, a starfield"}
 ];
+
+/* ============ Trailers (teacher-previewed YouTube links) ============ */
+const TRAILERS = {
+  general:"https://www.youtube.com/watch?v=W-8Glmc7_XM",
+  metropolis:"https://www.youtube.com/watch?v=ZAvzaOxDt2c",
+  modern:"https://www.youtube.com/watch?v=GLeDdzGUTq0",
+  casablanca:"https://www.youtube.com/watch?v=MF7JH_54d8c",
+  bicycle:"https://www.youtube.com/watch?v=H2P4xo9kmPM",
+  dayearth:"https://www.youtube.com/watch?v=bzHLUBP0qiI",
+  singin:"https://www.youtube.com/watch?v=lSE8sl2-PZg",
+  rearwindow:"https://www.youtube.com/watch?v=m01YktiEZCw",
+  samurai:"https://www.youtube.com/watch?v=fRUsjrkGs_A",
+  godzilla:"https://www.youtube.com/watch?v=IVONRrcn9TI",
+  angry:"https://www.youtube.com/watch?v=TEN-2uTi2c0",
+  nbnw:"https://www.youtube.com/watch?v=cPNiwc3ogIo",
+  lawrence:"https://www.youtube.com/watch?v=Y9HlnFOYrdM",
+  strangelove:"https://www.youtube.com/watch?v=0rF5XftjRGM",
+  "2001":"https://www.youtube.com/watch?v=kR2r-A9H3Kg"
+};
 
 /* ============ Styles ============ */
 const STYLES = [
@@ -462,6 +482,7 @@ function briefHTML(f,s,name){
 
 <section class="b-sec"><h2>Know your film</h2>
 <p>${esc(f.log)}</p>
+${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TRAILERS[f.id])}" target="_blank" rel="noopener">${esc(TRAILERS[f.id].replace(/^https:\/\/www\./,""))}</a></p>`:""}
 <p><b>Big ideas:</b> ${esc(f.themes)}.</p>
 <p><b>Visual motifs to consider:</b> ${esc(f.motifs)}. Pick one or two and make them your own. You don’t have to use any of these.</p>
 <div class="note"><b>Image rule:</b> Communicate the film through objects, places, shapes, and symbols. Do not use the official poster, film stills, or photos or likenesses of the actors. Any outside image must be public domain or properly licensed, and listed in your source log.<span class="std">GA1.1</span></div></section>
