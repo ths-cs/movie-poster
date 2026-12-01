@@ -131,10 +131,38 @@ button,input{font:inherit;color:inherit}
   .b-sec{break-inside:avoid-page}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* teacher tracker */
+.thero{grid-template-columns:1fr}
+.tpanel{background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:16px;margin-top:20px}
+.tpanel h2{margin:0 0 8px;font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 80;font-weight:800;font-size:22px}
+.trow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.trow textarea{flex:1 1 320px;min-height:90px;border:2px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--paper);font:inherit;color:var(--ink)}
+.tstats{font-size:15px;margin:0 0 10px}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tchip{font-size:13px;border:1px solid var(--line);border-radius:3px;padding:2px 8px;background:var(--paper)}
+.tchip b{color:var(--accent)}
+.tscroll{overflow-x:auto;margin-top:20px;background:var(--surface);border:2px solid var(--line);border-radius:4px}
+.ttable{width:100%;border-collapse:collapse;font-size:15px;min-width:760px}
+.ttable th,.ttable td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ttable thead th{font-size:13px;color:var(--muted);font-weight:700;background:var(--paper)}
+.ttable input,.ttable select{width:100%;border:1px solid var(--line);border-radius:4px;padding:6px 8px;background:var(--paper);font:inherit;font-size:15px;color:var(--ink)}
+.ttable .code{font-family:ui-monospace,Consolas,monospace;font-size:12.5px;color:var(--muted);white-space:nowrap}
+.ttable tr.none td:first-child{box-shadow:inset 4px 0 0 var(--accent)}
+.tact{white-space:nowrap}
+.btn.small{padding:5px 10px;font-size:14px}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.printonly{display:none}
+@media print{
+  .printonly{display:block}
+  #teacherView .tscroll{border:0;overflow:visible}
+  .ttable{min-width:0;font-size:10pt;color:#000}
+  .ttable input,.ttable select{border:0;padding:0;background:none;appearance:none;-webkit-appearance:none;color:#000}
+  .ttable th,.ttable td{border-bottom:1px solid #999;padding:4px 6px}
+}
 </style>
 </head>
 <body>
-<div class="wrap noprint">
+<div class="wrap noprint" id="studentView">
   <header class="hero">
     <div>
       <h1 class="display"><span>Classic Film</span><span class="red">Poster Brief</span></h1>
@@ -166,6 +194,40 @@ button,input{font:inherit;color:inherit}
       <button class="btn primary" id="go" disabled>Create my brief</button>
     </div>
   </section>
+</div>
+
+<div class="wrap" id="teacherView" hidden>
+  <header class="hero thero noprint">
+    <div>
+      <h1 class="display"><span>Brief</span><span class="red">Tracker</span></h1>
+      <p>Record each student’s film and style. Everything saves in this browser on this computer, so download a backup now and then.</p>
+    </div>
+  </header>
+  <h2 class="printonly" style="font-family:Archivo,sans-serif;margin:0 0 8px">Classic Film Poster: student briefs</h2>
+  <section class="tpanel noprint">
+    <h2>Add students</h2>
+    <div class="trow">
+      <label class="sr" for="tAdd">Student names, one per line</label>
+      <textarea id="tAdd" placeholder="Paste names, one per line"></textarea>
+      <button class="btn primary" id="tAddBtn">Add to roster</button>
+    </div>
+  </section>
+  <section class="tpanel" id="tSummary"></section>
+  <div class="tscroll">
+    <table class="ttable">
+      <thead><tr><th style="width:24%">Student</th><th style="width:26%">Film</th><th style="width:22%">Style</th><th>Brief code</th><th class="noprint"><span class="sr">Actions</span></th></tr></thead>
+      <tbody id="tBody"></tbody>
+    </table>
+  </div>
+  <div class="tools noprint" style="margin-top:14px">
+    <button class="btn" id="tSort">Sort A to Z</button>
+    <button class="btn" id="tCopy">Copy for Sheets</button>
+    <button class="btn" id="tCsv">Download backup (CSV)</button>
+    <label class="btn" for="tImport">Import CSV</label><input type="file" id="tImport" accept=".csv,.tsv,.txt" class="sr">
+    <button class="btn" id="tPrint">Print list</button>
+    <button class="btn ghost" id="tClear">Clear all</button>
+  </div>
+  <p class="msg noprint" id="tMsg" aria-live="polite"></p>
 </div>
 
 <div class="wrap" id="briefWrap" hidden>
@@ -571,8 +633,99 @@ $("dlBtn").addEventListener("click",async()=>{
   }
 });
 
+/* ============ Teacher tracker (#teacher) ============ */
+const TKEY="ga1poster-tracker";
+let roster=[];
+try{ roster=JSON.parse(localStorage.getItem(TKEY)||"[]")||[]; }catch(e){ roster=[]; }
+function saveRoster(){ try{ localStorage.setItem(TKEY,JSON.stringify(roster)); }catch(e){ tMsg("Couldn’t save in this browser. Download a backup so nothing is lost."); } }
+function tMsg(t){ $("tMsg").textContent=t; clearTimeout(tMsg.t); tMsg.t=setTimeout(()=>$("tMsg").textContent="",4000); }
+const norm=s=>String(s||"").trim().replace(/\s+/g," ");
+const findFilm=v=>{ v=norm(v).toLowerCase(); return FILMS.find(f=>f.id===v||f.title.toLowerCase()===v); };
+const findStyle=v=>{ v=norm(v).toLowerCase(); return STYLES.find(s=>s.id===v||s.name.toLowerCase()===v); };
+function rowCode(r){ const f=FILMS.find(x=>x.id===r.film), s=STYLES.find(x=>x.id===r.style); return f&&s?briefCode(f,s):""; }
+function renderTracker(){
+  const body=$("tBody");
+  if(!roster.length){ body.innerHTML=`<tr><td colspan="5" style="color:var(--muted);padding:18px">No students yet. Paste your roster above.</td></tr>`; }
+  else body.innerHTML=roster.map((r,i)=>`<tr class="${r.film&&r.style?"":"none"}">
+    <td><input type="text" data-i="${i}" data-k="name" value="${esc(r.name)}" aria-label="Student name"></td>
+    <td><select data-i="${i}" data-k="film" aria-label="Film for ${esc(r.name)}"><option value="">Not chosen</option>${FILMS.map(f=>`<option value="${f.id}"${r.film===f.id?" selected":""}>${esc(f.title)} (${f.year})</option>`).join("")}</select></td>
+    <td><select data-i="${i}" data-k="style" aria-label="Style for ${esc(r.name)}"><option value="">Not chosen</option>${STYLES.map(s=>`<option value="${s.id}"${r.style===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select></td>
+    <td class="code">${esc(rowCode(r))}</td>
+    <td class="tact noprint"><button class="btn small" data-open="${i}"${r.film&&r.style?"":" disabled"}>Open brief</button> <button class="btn small ghost" data-del="${i}">Remove</button></td></tr>`).join("");
+  renderSummary();
+}
+function renderSummary(){
+  const done=roster.filter(r=>r.film&&r.style), missing=roster.filter(r=>!(r.film&&r.style));
+  const count=(key,list,label)=>list.map(x=>[x,roster.filter(r=>r[key]===x.id).length]).filter(x=>x[1]).map(x=>`<span class="tchip"><b>${x[1]}</b> ${esc(x[0][label])}</span>`).join("");
+  $("tSummary").innerHTML=`<h2>Class summary</h2>
+    <p class="tstats"><b>${done.length}</b> of <b>${roster.length}</b> students have a film and a style.</p>
+    ${missing.length?`<p class="tstats">Still choosing: ${missing.map(r=>esc(r.name)).join(", ")}</p>`:""}
+    <div class="tchips" aria-label="Film counts">${count("film",FILMS,"title")||'<span class="tchip">No films chosen yet</span>'}</div>
+    <div class="tchips" aria-label="Style counts">${count("style",STYLES,"name")||'<span class="tchip">No styles chosen yet</span>'}</div>`;
+}
+$("tBody").addEventListener("change",e=>{
+  const t=e.target, i=+t.dataset.i, k=t.dataset.k; if(!k||!roster[i]) return;
+  roster[i][k]= k==="name"?norm(t.value):t.value; saveRoster();
+  if(k!=="name") renderTracker(); else renderSummary();
+});
+$("tBody").addEventListener("click",e=>{
+  const d=e.target.closest("[data-del]"), o=e.target.closest("[data-open]");
+  if(d){ const r=roster[+d.dataset.del]; if(confirm("Remove "+(r.name||"this student")+" from the list?")){ roster.splice(+d.dataset.del,1); saveRoster(); renderTracker(); } }
+  if(o){ const r=roster[+o.dataset.open]; pick={film:r.film,style:r.style,name:r.name}; remember(); $("who").value=r.name; renderPickers(); location.hash=""; route(); showBrief(); }
+});
+$("tAddBtn").addEventListener("click",()=>{
+  const have=new Set(roster.map(r=>r.name.toLowerCase())); let n=0;
+  $("tAdd").value.split(/\r?\n/).map(norm).filter(Boolean).forEach(name=>{ if(!have.has(name.toLowerCase())){ roster.push({name,film:"",style:""}); have.add(name.toLowerCase()); n++; } });
+  $("tAdd").value=""; saveRoster(); renderTracker(); tMsg(n?`Added ${n} student${n>1?"s":""}.`:"Those names are already on the list.");
+});
+$("tSort").addEventListener("click",()=>{ roster.sort((a,b)=>a.name.localeCompare(b.name)); saveRoster(); renderTracker(); });
+function rowsOut(){ return roster.map(r=>{ const f=FILMS.find(x=>x.id===r.film), s=STYLES.find(x=>x.id===r.style); return [r.name, f?f.title:"", s?s.name:"", rowCode(r)]; }); }
+$("tCopy").addEventListener("click",async()=>{
+  const text=[["Student","Film","Style","Brief code"],...rowsOut()].map(r=>r.map(c=>String(c).replace(/\t/g," ")).join("\t")).join("\n");
+  try{ await navigator.clipboard.writeText(text); tMsg("Copied. Paste into Google Sheets."); }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.append(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(x){} ta.remove(); tMsg(ok?"Copied. Paste into Google Sheets.":"Copy didn’t work here. Use Download backup instead."); }
+});
+$("tCsv").addEventListener("click",async()=>{
+  const q=c=>/[",\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':String(c);
+  const csv=[["Student","Film","Style","Brief code"],...rowsOut()].map(r=>r.map(q).join(",")).join("\n");
+  const file="film-poster-briefs-"+new Date().toISOString().slice(0,10)+".csv";
+  let dl=null; try{ dl = window.claude ? await claude.use("downloads") : null; }catch(e){}
+  if(dl){ try{ await dl.save({filename:file,data:csv}); tMsg("Saved."); }catch(e){ if(!e||e.code!=="declined") tMsg("The download didn’t work here."); } }
+  else { const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=file; document.body.append(a); a.click(); a.remove(); tMsg("Backup downloaded."); }
+});
+function parseRows(text){
+  const out=[]; for(const line of text.split(/\r?\n/)){ if(!line.trim()) continue;
+    let cells=[];
+    if(line.includes("\t")) cells=line.split("\t");
+    else { let cur="",q=false; for(let i=0;i<line.length;i++){ const ch=line[i]; if(q){ if(ch=='"'&&line[i+1]=='"'){cur+='"';i++;} else if(ch=='"') q=false; else cur+=ch; } else if(ch=='"') q=true; else if(ch==","){ cells.push(cur); cur=""; } else cur+=ch; } cells.push(cur); }
+    out.push(cells.map(norm)); }
+  return out;
+}
+$("tImport").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const rows=parseRows(await f.text()); if(rows.length&&/^(student|name)$/i.test(rows[0][0])) rows.shift();
+  let added=0, updated=0, skipped=0;
+  rows.forEach(c=>{ const name=c[0]; if(!name) return; const fm=findFilm(c[1]), st=findStyle(c[2]);
+    if((c[1]&&!fm)||(c[2]&&!st)) skipped++;
+    const ex=roster.find(r=>r.name.toLowerCase()===name.toLowerCase());
+    if(ex){ if(fm) ex.film=fm.id; if(st) ex.style=st.id; updated++; } else { roster.push({name,film:fm?fm.id:"",style:st?st.id:""}); added++; } });
+  saveRoster(); renderTracker(); e.target.value="";
+  tMsg(`Imported: ${added} added, ${updated} updated${skipped?`, ${skipped} with a film or style name that didn’t match`:""}.`);
+});
+$("tPrint").addEventListener("click",()=>{ try{ window.print(); }catch(e){ tMsg("Printing isn’t available here. Use Copy for Sheets instead."); } });
+$("tClear").addEventListener("click",()=>{ if(roster.length && confirm("Clear the whole list? Download a backup first if you might need it.")){ roster=[]; saveRoster(); renderTracker(); } });
+
+function route(){
+  const teacher=location.hash==="#teacher";
+  $("teacherView").hidden=!teacher; $("studentView").hidden=teacher;
+  if(teacher){ $("briefWrap").hidden=true; renderTracker(); document.title="Brief Tracker"; }
+  else document.title="Classic Film Poster: Design Brief Generator";
+}
+window.addEventListener("hashchange",route);
+
 document.getElementById("heroTemplate").innerHTML=templateSVG(false);
 renderPickers();
+route();
 </script>
 </body>
 </html>
