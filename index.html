@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classic Film Poster: Design Brief Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#822336; --accent:#822336; --paper:#EDEDEB; --surface:#FFFFFF; --ink:#151416; --muted:#5C5960;
+  --line:#CFCDD1; --gray50:#808080; --sel:#822336; --selbg:#F5E9EC;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --accent:#E58CA0; --paper:#141315; --surface:#1F1D21; --ink:#EDEBEF; --muted:#A9A5AD; --line:#3A373E; --sel:#E58CA0; --selbg:#33202A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --accent:#E58CA0; --paper:#141315; --surface:#1F1D21; --ink:#EDEBEF; --muted:#A9A5AD; --line:#3A373E; --sel:#E58CA0; --selbg:#33202A; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Atkinson Hyperlegible Next",Verdana,sans-serif;font-size:16px;line-height:1.5}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.display{font-family:"Archivo",Impact,"Arial Narrow",sans-serif;font-variation-settings:"wdth" 62;font-weight:900;line-height:.86;letter-spacing:-.005em}
+
+/* hero: the template itself */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:36px;align-items:end;padding:40px 0 30px;border-bottom:3px solid var(--ink)}
+.hero h1{margin:0;font-size:clamp(56px,11vw,132px)}
+.hero h1 span{display:block}
+.hero .red{color:var(--maroon)}
+:root[data-theme="dark"] .hero .red{color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .hero .red{color:var(--accent)}}
+.hero p{margin:16px 0 0;max-width:58ch;font-size:18px;color:var(--muted)}
+.hero figure{margin:0}
+.hero figcaption{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.35}
+@media (max-width:720px){.hero{grid-template-columns:1fr}.hero figure{max-width:200px}}
+
+/* steps */
+.step{padding:34px 0 8px}
+.step-h{display:flex;align-items:baseline;gap:14px;margin-bottom:4px}
+.step-h .n{font-size:64px;color:var(--maroon)}
+:root[data-theme="dark"] .step-h .n{color:var(--accent)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .step-h .n{color:var(--accent)}}
+.step-h h2{margin:0;font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 80;font-weight:800;font-size:30px;line-height:1.1}
+.step .lede{margin:0 0 18px;color:var(--muted);max-width:70ch}
+
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.card{display:flex;flex-direction:column;gap:6px;text-align:left;background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:14px;cursor:pointer;min-height:100%}
+.card:hover{border-color:var(--ink)}
+.card[aria-pressed="true"]{border-color:var(--sel);background:var(--selbg);box-shadow:inset 0 0 0 1px var(--sel)}
+.card .yr{font-weight:700;font-size:13px;color:var(--muted)}
+.card .t{font-family:"Archivo",sans-serif;font-variation-settings:"wdth" 75;font-weight:800;font-size:22px;line-height:1.05}
+.card .d{font-size:14px;color:var(--muted)}
+.card .lg{font-size:14px}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:4px}
+.tag{font-size:12px;font-weight:700;border:1px solid var(--line);border-radius:3px;padding:0 6px;color:var(--muted)}
+.scards{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.scard{align-items:stretch}
+.scard svg{width:100%;height:auto;aspect-ratio:11/17;display:block;border:1px solid var(--line);background:#fff}
+.scard .t{font-size:20px}
+
+.namebar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:16px}
+.namebar label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;flex:1 1 220px}
+.namebar input{border:2px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--paper);font-size:16px}
+.namebar input:focus{border-color:var(--accent);outline:none}
+.picked{flex:2 1 280px;font-size:15px;color:var(--muted)}
+.picked b{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:4px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.primary{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.msg{font-size:14px;color:var(--muted);min-height:1.4em;margin:8px 0 0}
+
+/* brief */
+#briefWrap{padding:40px 0 70px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.brief{background:#fff;color:#151416;border:1px solid var(--line);max-width:900px;padding:44px 48px;font-size:15.5px;line-height:1.55}
+@media (max-width:620px){.brief{padding:26px 20px}}
+.brief h1,.brief h2,.brief h3{font-family:"Archivo",Impact,sans-serif;margin:0}
+.b-top{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #151416;padding-bottom:12px;font-size:13px}
+.b-top b{display:block;font-size:15px}
+.b-title{font-variation-settings:"wdth" 62;font-weight:900;font-size:clamp(44px,8vw,78px);line-height:.88;margin:22px 0 6px!important;text-transform:uppercase}
+.b-sub{font-size:19px;margin:0 0 4px}
+.b-sub span{color:#822336;font-weight:700}
+.b-sec{border-top:1px solid #CFCDD1;margin-top:26px;padding-top:18px}
+.b-sec h2{font-variation-settings:"wdth" 75;font-weight:800;font-size:24px;margin-bottom:8px;color:#822336}
+.b-sec h3{font-variation-settings:"wdth" 85;font-weight:800;font-size:17px;margin:14px 0 4px}
+.b-sec p{margin:0 0 10px;max-width:72ch}
+.b-sec ul,.b-sec ol{margin:4px 0 10px;padding-left:22px}
+.b-sec li{margin:3px 0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:28px;align-items:start}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.spec{border-collapse:collapse;width:100%;font-size:14.5px}
+.spec td{border-bottom:1px solid #E2E0E4;padding:6px 8px 6px 0;vertical-align:top}
+.spec td:first-child{font-weight:700;width:40%}
+.std{display:inline-block;font-size:12px;font-weight:700;border:1px solid #822336;color:#822336;border-radius:3px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.check li{list-style:none;position:relative;padding-left:4px}
+.check{padding-left:24px!important}
+.check li::before{content:"";position:absolute;left:-22px;top:4px;width:13px;height:13px;border:2px solid #151416;border-radius:2px}
+.note{background:#F3F2F0;border-left:4px solid #822336;padding:10px 14px;margin:10px 0}
+.write{border-bottom:1px solid #9A979D;height:28px}
+.b-foot{margin-top:28px;font-size:12px;color:#5C5960}
+@media print{
+  @page{size:letter;margin:.5in}
+  body{background:#fff}
+  .noprint{display:none!important}
+  #briefWrap{padding:0}
+  .brief{border:0;padding:0;max-width:none;font-size:11.5pt}
+  .b-sec{break-inside:avoid-page}
+}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap noprint">
+  <header class="hero">
+    <div>
+      <h1 class="display"><span>Classic Film</span><span class="red">Poster Brief</span></h1>
+      <p>Pick a 20th-century film, pick a poster style, and get your design brief. Every poster uses the same 11×17 grid template, so your choices decide the look.</p>
+    </div>
+    <figure>
+      <svg id="heroTemplate" viewBox="0 0 220 340" role="img" aria-label="Poster template: 11 by 17 inch page, 5 by 5 grid, artwork smart object in the top four rows, text in the bottom row"></svg>
+      <figcaption>Your template: art lives in the gray Smart Object, type lives in the bottom row.</figcaption>
+    </figure>
+  </header>
+
+  <section class="step" id="s1">
+    <div class="step-h"><span class="n display">1</span><h2>Choose your film</h2></div>
+    <p class="lede">Pick one you haven’t seen. You’ll research it before you design, so choose the story that hooks you.</p>
+    <div class="cards" id="films" role="group" aria-label="Films"></div>
+  </section>
+
+  <section class="step" id="s2">
+    <div class="step-h"><span class="n display">2</span><h2>Choose your style</h2></div>
+    <p class="lede">Every style here can live on a grid. The brief will tell you how your style uses the 5×5 grid.</p>
+    <div class="cards scards" id="styles" role="group" aria-label="Poster styles"></div>
+  </section>
+
+  <section class="step" id="s3">
+    <div class="step-h"><span class="n display">3</span><h2>Get your brief</h2></div>
+    <div class="namebar">
+      <label>Your name<input type="text" id="who" autocomplete="name" placeholder="First and last name"></label>
+      <div class="picked" id="picked" aria-live="polite"></div>
+      <button class="btn primary" id="go" disabled>Create my brief</button>
+    </div>
+  </section>
+</div>
+
+<div class="wrap" id="briefWrap" hidden>
+  <div class="tools noprint">
+    <button class="btn" id="printBtn">Print</button>
+    <button class="btn" id="dlBtn">Download brief</button>
+    <button class="btn" id="againBtn">Change my picks</button>
+  </div>
+  <p class="msg noprint" id="toolMsg" aria-live="polite"></p>
+  <article class="brief" id="brief"></article>
+</div>
+
+<script>
+/* ============ Teacher settings ============ */
+const CONFIG = {
+  course: "GA1 Graphic Art 1",
+  client: "THS Classic Cinema Series",
+  eventLine: "Classic Cinema Night at Toppenish High School",
+  submitTo: "Adobe Firefly Boards"
+};
+
+/* ============ Films ============ */
+const FILMS = [
+ {id:"general",title:"The General",year:1926,dir:"Buster Keaton and Clyde Bruckman",tags:["Comedy","Action","Silent"],
+  log:"During the Civil War, a train engineer chases down the stolen locomotive he loves, one stunt at a time.",
+  themes:"determination, chase, slapstick timing",
+  motifs:"steam locomotive, railroad tracks, smoke plumes, a cannon, bridges, wooden rail cars"},
+ {id:"metropolis",title:"Metropolis",year:1927,dir:"Fritz Lang",tags:["Sci-fi","Silent"],
+  log:"In a towering future city, the son of its ruler discovers the workers who keep everything running deep underground.",
+  themes:"class divide, technology vs. humanity, the city as a machine",
+  motifs:"skyscrapers, gears and machines, a giant clock, a metal humanlike figure, light beams, workers’ shift lines"},
+ {id:"modern",title:"Modern Times",year:1936,dir:"Charlie Chaplin",tags:["Comedy","Mostly silent"],
+  log:"A factory worker is swallowed up by the speed of the assembly line and keeps getting into trouble in a fast-changing world.",
+  themes:"people vs. machines, hope during hard times, humor",
+  motifs:"giant gears, wrenches, assembly lines, time clocks, a bowler hat and cane, an open road"},
+ {id:"casablanca",title:"Casablanca",year:1942,dir:"Michael Curtiz",tags:["Drama","Romance","WWII"],
+  log:"In wartime Morocco, a cynical nightclub owner holds the papers that could help his former love and her husband escape.",
+  themes:"sacrifice, loyalty, choosing the greater good",
+  motifs:"airport fog, a propeller plane, a piano, searchlights, travel papers, arched doorways"},
+ {id:"bicycle",title:"Bicycle Thieves",year:1948,dir:"Vittorio De Sica",tags:["Drama","Subtitled"],
+  log:"In postwar Rome, a father needs his bicycle to keep a job pasting up posters. When it’s stolen, he and his son search the city.",
+  themes:"poverty, father and son, dignity",
+  motifs:"a bicycle, wheels and spokes, paste-up posters on walls, crowded streets, rain, a ladder"},
+ {id:"dayearth",title:"The Day the Earth Stood Still",year:1951,dir:"Robert Wise",tags:["Sci-fi"],
+  log:"A visitor from space lands in Washington, D.C., with a powerful robot and a warning for all of humanity.",
+  themes:"peace vs. fear, warning, outsiders",
+  motifs:"a flying saucer, a towering robot, Washington landmarks, beams of light, radios and news headlines"},
+ {id:"singin",title:"Singin’ in the Rain",year:1952,dir:"Gene Kelly and Stanley Donen",tags:["Musical","Comedy"],
+  log:"When Hollywood switches from silent films to talkies, a movie star and his friends scramble to save their picture.",
+  themes:"joy, change in technology, showbiz",
+  motifs:"umbrellas, rain, a lamppost, microphones, film reels, spotlights, puddles"},
+ {id:"rearwindow",title:"Rear Window",year:1954,dir:"Alfred Hitchcock",tags:["Thriller","Mystery"],
+  log:"Stuck at home with a broken leg, a photographer watches his neighbors through their windows and becomes convinced one committed a crime.",
+  themes:"watching and being watched, suspicion, curiosity",
+  motifs:"a grid of apartment windows, a telephoto camera lens, binoculars, a courtyard, a wheelchair, window shades"},
+ {id:"samurai",title:"Seven Samurai",year:1954,dir:"Akira Kurosawa",tags:["Action","Epic","Subtitled"],
+  log:"A farming village hires seven out-of-work samurai to defend it from a gang of bandits.",
+  themes:"teamwork, honor, protecting others",
+  motifs:"pouring rain, a hand-painted banner, rice fields, seven figures in a row, swords, a village gate"},
+ {id:"godzilla",title:"Godzilla",year:1954,dir:"Ishirō Honda",tags:["Sci-fi","Monster","Subtitled"],
+  log:"A giant creature awakened by nuclear testing rises from the sea and attacks Tokyo.",
+  themes:"the cost of nuclear weapons, fear, responsibility",
+  motifs:"ocean waves, a huge footprint, a city skyline, glowing spines, radiation symbols, searchlights"},
+ {id:"angry",title:"12 Angry Men",year:1957,dir:"Sidney Lumet",tags:["Drama"],
+  log:"On a sweltering day, twelve jurors must decide a young man’s fate, and one juror refuses to rush to a verdict.",
+  themes:"justice, doubt, standing alone",
+  motifs:"twelve chairs, a long table, ballots, a fan that won’t work, a window, sweat and heat"},
+ {id:"nbnw",title:"North by Northwest",year:1959,dir:"Alfred Hitchcock",tags:["Thriller","Action"],
+  log:"An advertising man is mistaken for a spy and chased across the country by people who want him gone.",
+  themes:"mistaken identity, chase, suspense",
+  motifs:"a crop-duster plane, a cornfield, a giant stone monument, a train, a silhouette running"},
+ {id:"lawrence",title:"Lawrence of Arabia",year:1962,dir:"David Lean",tags:["Epic","Adventure","War"],
+  log:"During World War I, a British officer helps unite Arab tribes against the Ottoman Empire and is changed by the desert.",
+  themes:"identity, ambition, the vast desert",
+  motifs:"endless sand dunes, a blazing sun, a lone figure on the horizon, a train, wind and heat shimmer"},
+ {id:"strangelove",title:"Dr. Strangelove",year:1964,dir:"Stanley Kubrick",tags:["Comedy","Satire"],
+  log:"When a general orders a nuclear strike on his own, leaders scramble in a war room to stop it in this dark Cold War comedy.",
+  themes:"satire, the absurdity of war, chain of command",
+  motifs:"a circular war room, a big round table, a bomber plane, a red telephone, radar screens"},
+ {id:"2001",title:"2001: A Space Odyssey",year:1968,dir:"Stanley Kubrick",tags:["Sci-fi"],
+  log:"A mysterious black slab appears at key moments in human history, sending a crew on a journey to Jupiter with a computer that may not be trustworthy.",
+  themes:"evolution, technology, the unknown",
+  motifs:"a black monolith, a glowing red camera eye, a spinning space station, planets aligning, a starfield"}
+];
+
+/* ============ Styles ============ */
+const STYLES = [
+ {id:"swiss",name:"Swiss Grid",origin:"Switzerland, 1950s (International Typographic Style)",
+  look:"Clean, structured, and asymmetric. Clarity comes from the grid and the type, not decoration.",
+  hallmarks:["Sans-serif type in a clear size hierarchy","Asymmetric layouts with generous white space","Photos or flat shapes cropped to grid modules"],
+  color:"White or light gray base, black type, one strong accent color (often red).",
+  type:"Neo-grotesque sans serif such as Neue Haas Grotesk or Helvetica, set flush left.",
+  grid:"Snap every edge to a column or row line. Leave at least 2 full modules empty as intentional white space.",
+  ps:["Shape layers snapped to guides","A photo clipped into a rectangle with a clipping mask","Black & White adjustment layer"],
+  avoid:"Centered, symmetrical layouts and decorative fonts."},
+ {id:"constructivist",name:"Constructivist",origin:"Soviet Russia, 1920s",
+  look:"Bold and dynamic. Energy comes from strong diagonals, flat color blocks, and hard contrast.",
+  hallmarks:["Strong diagonal bands and angled type","Red, black, and off-white","High-contrast photo cutouts"],
+  color:"Red, black, and off-white. Nothing else.",
+  type:"Heavy condensed sans serif, such as Bebas Neue or Futura Condensed, often rotated to follow the diagonal.",
+  grid:"Run one dominant diagonal from one grid intersection to another. Square up every other block and line of type to the modules.",
+  ps:["Angled shapes drawn with the Pen tool","Threshold adjustment layer for high-contrast photos","Clipping masks to fill diagonal bands"],
+  avoid:"Soft gradients and more than three colors."},
+ {id:"bauhaus",name:"Bauhaus Geometric",origin:"Bauhaus art school, Germany, 1919 to 1933",
+  look:"Built from pure shapes. Circles, squares, and triangles combine to suggest the film’s subject.",
+  hallmarks:["Circles, squares, triangles, and half-circles","Primary colors plus black","Shapes combined into a simple image"],
+  color:"Red, yellow, blue, black, and an off-white background.",
+  type:"Geometric sans serif such as Futura, kept simple.",
+  grid:"Size shapes to whole modules (1×1, 2×2, 3×3) and line them up on grid intersections.",
+  ps:["Ellipse, Rectangle, and Polygon shape tools","Path operations (Combine Shapes, Subtract Front Shape)","Layer groups for each shape cluster"],
+  avoid:"Photographs and textures. Keep it flat."},
+ {id:"brutalist",name:"Brutalist",origin:"Contemporary design, named after raw concrete architecture",
+  look:"Raw and loud. Impact comes from huge scale, harsh crops, and roughness.",
+  hallmarks:["Oversized type or a single giant image","Harsh crops that run off the edge","Black, white, and gray with grit"],
+  color:"Black, white, and grays, with at most one harsh accent.",
+  type:"Extra condensed heavy sans serif such as Acumin Pro Extra Condensed or Franklin Gothic Condensed, very large.",
+  grid:"Let one element fill a huge block, such as all 5 columns by 3 rows, and crop it hard at grid lines.",
+  ps:["Add Noise applied as a Smart Filter","Threshold or Levels adjustment layer","Hard crops with layer masks"],
+  avoid:"Delicate details and polite, small type."},
+ {id:"zine",name:"Zine Xerox Collage",origin:"Punk and DIY zines, 1970s and 1980s",
+  look:"DIY and personal. Photocopied images, torn paper, and cut-up letters feel handmade.",
+  hallmarks:["Grainy black-and-white photocopy look","Torn or cut edges and overlapping pieces","Ransom-note or typewriter lettering"],
+  color:"Black and white on paper, plus one marker or highlighter color.",
+  type:"Typewriter fonts such as Courier, mixed with cut-out letters you build yourself.",
+  grid:"Pieces may tilt and overlap, but anchor at least 3 pieces to grid lines so the chaos looks intentional.",
+  ps:["Photocopy or Threshold as a Smart Filter or adjustment layer","Layer masks with rough brushes for torn edges","Multiply blend mode for paper texture"],
+  avoid:"Clean digital gradients and perfectly straight everything."},
+ {id:"psychedelic",name:"Psychedelic",origin:"San Francisco concert posters, 1960s",
+  look:"Flowing and vibrant. Emotion comes from color clashes and warped, melting shapes.",
+  hallmarks:["Swirling, warped shapes and lettering","Clashing complementary colors","Patterns that fill every space"],
+  color:"Vibrating complements such as orange and blue or purple and yellow.",
+  type:"A bold base font warped to fit a shape. Keep the bottom-row text readable.",
+  grid:"Flowing art can cross modules, but center the main focal shape in columns 2 through 4.",
+  ps:["Wave or Twirl applied as a Smart Filter","Gradient Map adjustment layer","Warp Text on any lettering inside the art"],
+  avoid:"Letting the swirl make the film impossible to recognize."},
+ {id:"minimal",name:"Minimalist Negative Space",origin:"Mid-century modern design to today",
+  look:"Quiet and clever. One simple image, where the empty space forms a second image.",
+  hallmarks:["One focal element","Figure-ground tricks, where the space between shapes means something","Two or three colors"],
+  color:"Two or three flat colors with strong contrast.",
+  type:"Light or regular sans serif such as Acumin, with lots of space around it.",
+  grid:"Keep the focal element within about 6 modules. The rest is negative space, and it should feel planned.",
+  ps:["Silhouettes drawn with the Pen tool","Layer masks to cut one shape out of another","Solid Color fill layers"],
+  avoid:"Adding extra elements because the poster feels empty."},
+ {id:"retro",name:"Retro-Modern",origin:"1970s graphics, revived in today’s design",
+  look:"Warm and nostalgic. Stripes, sunsets, and rounded shapes with a modern, clean finish.",
+  hallmarks:["Rainbow stripe bands and sunbursts","Rounded shapes and soft corners","Warm palette with slight grain"],
+  color:"Burnt orange, mustard, red, cream, and one deep tone such as teal or brown.",
+  type:"Rounded or heavy retro display fonts such as Cooper, paired with a clean sans.",
+  grid:"Make stripe bands match row heights or exact half-rows so the stripes lock to the grid.",
+  ps:["Rounded Rectangle and Ellipse shapes","Gradient Map adjustment layer","Add Noise as a Smart Filter for grain"],
+  avoid:"Neon colors and sharp, cold shapes."},
+ {id:"riso",name:"Risograph",origin:"Riso printers, popular with indie printmakers since the 1980s",
+  look:"Printed and playful. Two or three ink colors overlap to make new colors, slightly out of line.",
+  hallmarks:["Two or three spot colors such as fluorescent pink and blue","Halftone dots and grain","Overlaps and slight misregistration"],
+  color:"Two or three ink colors on white or light paper. Overlaps make the extra color.",
+  type:"Bold grotesque sans serif, sometimes printed in one of the ink colors.",
+  grid:"Give each ink layer its own module group, then let the layers overlap where they meet.",
+  ps:["Color Halftone as a Smart Filter","Multiply blend mode so inks overlap","Nudge one layer a few pixels off for misregistration"],
+  avoid:"Full-color photos. Every image should look like it was printed in your inks."},
+ {id:"mono",name:"Monochromatic",origin:"A color approach used across modern poster design",
+  look:"Moody and unified. One hue, from lightest tint to darkest shade, does all the work.",
+  hallmarks:["One hue in many values","Strong light-to-dark contrast for the focal point","Dramatic lighting or gradients"],
+  color:"One hue only (plus black and white), chosen to fit the film’s mood.",
+  type:"Clean sans serif in a tint or shade of the same hue.",
+  grid:"Put the lightest and darkest areas on different modules, and place the focal point where they meet.",
+  ps:["Gradient Map adjustment layer using one hue","Hue/Saturation with Colorize","Curves adjustment layer for contrast"],
+  avoid:"A second hue sneaking in."}
+];
+
+/* ============ Style thumbnails (original, abstract) ============ */
+const THUMBS = {
+ swiss:`<rect width="110" height="170" fill="#F3F3F1"/><rect x="8" y="14" width="56" height="7" fill="#151416"/><rect x="8" y="25" width="40" height="7" fill="#151416"/><rect x="8" y="36" width="48" height="7" fill="#151416"/><rect x="60" y="70" width="42" height="80" fill="#151416"/><rect x="40" y="96" width="16" height="16" fill="#D7262E"/><rect x="8" y="140" width="26" height="3" fill="#888"/><rect x="8" y="146" width="20" height="3" fill="#888"/>`,
+ constructivist:`<rect width="110" height="170" fill="#EEE9DF"/><polygon points="0,60 110,10 110,60 0,110" fill="#D7262E"/><polygon points="0,170 110,60 110,170" fill="#151416"/><rect x="14" y="34" width="60" height="9" fill="#151416" transform="rotate(-24 44 38)"/>`,
+ bauhaus:`<rect width="110" height="170" fill="#F1ECE2"/><circle cx="38" cy="50" r="26" fill="#F2B90F"/><rect x="56" y="64" width="44" height="44" fill="#1F4FA8"/><path d="M10 150 A30 30 0 0 1 70 150 Z" fill="#D7262E"/><rect x="74" y="122" width="26" height="6" fill="#151416"/>`,
+ brutalist:`<rect width="110" height="170" fill="#DCDCDA"/><rect x="6" y="12" width="20" height="96" fill="#151416"/><rect x="30" y="12" width="20" height="96" fill="#151416"/><rect x="54" y="12" width="20" height="48" fill="#151416"/><rect x="78" y="12" width="26" height="96" fill="#151416"/><rect x="6" y="120" width="98" height="12" fill="#151416"/><rect x="6" y="140" width="40" height="4" fill="#151416"/>`,
+ zine:`<defs><pattern id="dots" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.4" fill="#151416"/></pattern></defs><rect width="110" height="170" fill="#F4F4F2"/><rect x="12" y="40" width="58" height="62" fill="url(#dots)" transform="rotate(-6 41 71)"/><rect x="50" y="88" width="50" height="50" fill="#151416" transform="rotate(5 75 113)"/><rect x="10" y="12" width="40" height="12" fill="#151416"/><rect x="54" y="14" width="22" height="10" fill="#151416" transform="rotate(4 65 19)"/><rect x="14" y="146" width="44" height="4" fill="#D7262E"/>`,
+ psychedelic:`<rect width="110" height="170" fill="#F28C28"/><path d="M0 40 C30 10 60 70 110 30 L110 70 C70 110 40 40 0 90Z" fill="#6A2C91"/><path d="M0 100 C40 70 60 140 110 100 L110 140 C70 170 40 110 0 150Z" fill="#1A8C8C"/><circle cx="55" cy="84" r="14" fill="#F7D23E"/>`,
+ minimal:`<rect width="110" height="170" fill="#F3F1EC"/><circle cx="55" cy="74" r="22" fill="#151416"/><rect x="53" y="96" width="4" height="34" fill="#151416"/>`,
+ retro:`<rect width="110" height="170" fill="#F3E7D3"/><path d="M20 100 A35 35 0 0 1 90 100Z" fill="#E8A33D"/><rect y="100" width="110" height="10" fill="#D9542B"/><rect y="112" width="110" height="10" fill="#E8A33D"/><rect y="124" width="110" height="10" fill="#1F6E6B"/><rect y="136" width="110" height="10" fill="#5A3826"/>`,
+ riso:`<rect width="110" height="170" fill="#F7F5F0"/><g style="mix-blend-mode:multiply"><circle cx="44" cy="70" r="30" fill="#FF5FA2"/><circle cx="68" cy="88" r="30" fill="#2F6BD8"/><rect x="16" y="128" width="64" height="12" fill="#FF5FA2"/><rect x="19" y="130" width="64" height="12" fill="#2F6BD8" opacity=".85"/></g>`,
+ mono:`<defs><radialGradient id="mg" cx=".35" cy=".35"><stop offset="0" stop-color="#BFD4F2"/><stop offset="1" stop-color="#0E2347"/></radialGradient></defs><rect width="110" height="170" fill="#0E2347"/><circle cx="55" cy="76" r="34" fill="url(#mg)"/><rect x="12" y="134" width="50" height="6" fill="#BFD4F2"/>`
+};
+
+/* ============ Template diagram ============ */
+function templateSVG(labels){
+  // 11x17 in at 20 px/in: margin .375 in = 7.5, gutter .25 = 5, column 1.85 in = 37, row 3.05 in = 61
+  const M=7.5,G=5,C=37,R=61; let s=`<rect x="0" y="0" width="220" height="340" fill="#fff" stroke="#151416" stroke-width="1.5"/>`;
+  const artH=4*R+3*G;
+  s+=`<rect x="${M}" y="${M}" width="${5*C+4*G}" height="${artH}" fill="#808080"/>`;
+  for(let r=0;r<5;r++)for(let c=0;c<5;c++){
+    const x=M+c*(C+G),y=M+r*(R+G);
+    s+=`<rect x="${x}" y="${y}" width="${C}" height="${R}" fill="none" stroke="${r<4?'#B0B0B0':'#822336'}" stroke-width="${r<4?.6:1}" stroke-dasharray="${r<4?'2 2':'0'}"/>`;
+  }
+  const ty=M+4*(R+G);
+  s+=`<rect x="${M}" y="${ty}" width="${5*C+4*G}" height="${R}" fill="#822336" opacity=".1"/>`;
+  s+=`<text x="110" y="${M+artH/2}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="15" fill="#fff">ARTWORK</text>`;
+  s+=`<text x="110" y="${M+artH/2+16}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" fill="#fff">Smart Object, rows 1–4</text>`;
+  s+=`<text x="110" y="${ty+R/2+4}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" fill="#822336">TEXT ROW</text>`;
+  if(labels){
+    s+=`<text x="110" y="${ty+R/2+17}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" fill="#822336">Dynamic Text</text>`;
+  }
+  return s;
+}
+
+/* ============ State ============ */
+let pick = {film:null, style:null, name:""};
+try{ const saved=JSON.parse(localStorage.getItem("ga1poster")||"null"); if(saved) pick=Object.assign(pick,saved); }catch(e){}
+function remember(){ try{ localStorage.setItem("ga1poster",JSON.stringify(pick)); }catch(e){} }
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function renderPickers(){
+  $("films").innerHTML = FILMS.map(f=>`<button class="card" data-film="${f.id}" aria-pressed="${pick.film===f.id}">
+    <span class="yr">${f.year}</span><span class="t">${esc(f.title)}</span><span class="d">${esc(f.dir)}</span>
+    <span class="lg">${esc(f.log)}</span><span class="tags">${f.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</span></button>`).join("");
+  $("styles").innerHTML = STYLES.map(s=>`<button class="card scard" data-style="${s.id}" aria-pressed="${pick.style===s.id}">
+    <svg viewBox="0 0 110 170" aria-hidden="true">${THUMBS[s.id]}</svg>
+    <span class="t">${esc(s.name)}</span><span class="d">${esc(s.look.split(". ")[0])}.</span></button>`).join("");
+  updatePicked();
+}
+function updatePicked(){
+  const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style);
+  $("picked").innerHTML = (f?`Film: <b>${esc(f.title)}</b>`:"Film: not chosen") + "<br>" + (s?`Style: <b>${esc(s.name)}</b>`:"Style: not chosen");
+  $("go").disabled = !(f&&s);
+}
+$("films").addEventListener("click",e=>{const b=e.target.closest("[data-film]"); if(!b) return; pick.film=b.dataset.film; remember();
+  document.querySelectorAll("[data-film]").forEach(x=>x.setAttribute("aria-pressed",x===b)); updatePicked();});
+$("styles").addEventListener("click",e=>{const b=e.target.closest("[data-style]"); if(!b) return; pick.style=b.dataset.style; remember();
+  document.querySelectorAll("[data-style]").forEach(x=>x.setAttribute("aria-pressed",x===b)); updatePicked();});
+$("who").value=pick.name||"";
+$("who").addEventListener("input",e=>{pick.name=e.target.value; remember();});
+
+/* ============ Brief ============ */
+function briefCode(f,s){ return "GA1-POSTER-"+f.id.toUpperCase()+"-"+s.id.toUpperCase(); }
+function briefHTML(f,s,name){
+  const today=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
+  return `
+<div class="b-top"><div><b>Design Brief: Classic Film Poster</b>${esc(CONFIG.course)}</div><div><b>${esc(name||"Student name: ______________________")}</b>Issued ${esc(today)}, brief ${esc(briefCode(f,s))}</div></div>
+<h1 class="b-title">${esc(f.title)}</h1>
+<p class="b-sub">${f.year}, directed by ${esc(f.dir)}. Style: <span>${esc(s.name)}</span></p>
+
+<section class="b-sec"><h2>The client and the job</h2>
+<p><b>Client:</b> ${esc(CONFIG.client)}. The series screens great 20th-century films for students and families who have never seen them.</p>
+<p><b>Your job:</b> Design a new poster for <i>${esc(f.title)}</i> that makes a teenager who has never heard of it want to watch it. The poster must feel like the <b>${esc(s.name)}</b> style and be built on the 5×5 grid template.</p>
+<p><b>Audience:</b> high school students and their families. <b>Purpose:</b> promote a screening and spark curiosity about an older film.</p></section>
+
+<section class="b-sec"><h2>Know your film</h2>
+<p>${esc(f.log)}</p>
+<p><b>Big ideas:</b> ${esc(f.themes)}.</p>
+<p><b>Visual motifs to consider:</b> ${esc(f.motifs)}. Pick one or two and make them your own. You don’t have to use any of these.</p>
+<div class="note"><b>Image rule:</b> Communicate the film through objects, places, shapes, and symbols. Do not use the official poster, film stills, or photos or likenesses of the actors. Any outside image must be public domain or properly licensed, and listed in your source log.<span class="std">GA1.1</span></div></section>
+
+<section class="b-sec"><h2>Know your style: ${esc(s.name)}</h2>
+<p><b>Where it comes from:</b> ${esc(s.origin)}.</p>
+<p>${esc(s.look)}</p>
+<h3>Hallmarks your poster must show</h3>
+<ul>${s.hallmarks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
+<h3>Color</h3><p>${esc(s.color)}</p>
+<h3>Type</h3><p>${esc(s.type)} Use no more than two type families on the whole poster.</p>
+<h3>How this style uses the grid</h3><p>${esc(s.grid)}</p>
+<h3>Photoshop techniques that fit</h3>
+<ul>${s.ps.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
+<p><b>Avoid:</b> ${esc(s.avoid)}</p></section>
+
+<section class="b-sec"><h2>Technical specs</h2>
+<div class="two"><table class="spec"><tbody>
+<tr><td>Document</td><td>11 × 17 in poster template (provided). Do not change the size, margins, guides, or grid.</td></tr>
+<tr><td>Grid</td><td>5 columns × 5 rows, 0.375 in margins, 0.25 in gutters. Each module is 1.85 × 3.05 in.</td></tr>
+<tr><td>Artwork area</td><td>Rows 1–4, inside the gray Smart Object (about 10.25 × 12.95 in). Double-click its thumbnail to open it and build your art there.</td></tr>
+<tr><td>Text row</td><td>Row 5 only, using the template’s Dynamic Text. Keep all type live (never rasterize it).</td></tr>
+<tr><td>Text row content</td><td>Film title (largest), an original tagline you write (8 words or fewer), “Directed by ${esc(f.dir)}, ${f.year}”, and “${esc(CONFIG.eventLine)}”.</td></tr>
+</tbody></table>
+<svg viewBox="0 0 220 340" role="img" aria-label="Template diagram">${templateSVG(true)}</svg></div></section>
+
+<section class="b-sec"><h2>Requirements checklist</h2>
+<ul class="check">
+<li>Poster clearly feels like the ${esc(s.name)} style and shows all three hallmarks.</li>
+<li>Design choices fit the audience and purpose, with clear hierarchy in the text row.<span class="std">GA1.1</span></li>
+<li>All artwork is inside the Smart Object, which stays a Smart Object (never rasterized or flattened).<span class="std">GA1.3</span></li>
+<li>Inside the Smart Object, layers are named and grouped, and you use at least one layer mask and one adjustment layer.<span class="std">GA1.3</span></li>
+<li>At least one element is built with the Pen tool or shape tools, and at least one style technique from the list above is used.<span class="std">GA1.4</span></li>
+<li>Key edges in your artwork line up with the grid as described for your style.<span class="std">GA1.4</span></li>
+<li>No official poster art, film stills, or actor likenesses; every outside image is in your source log.<span class="std">GA1.1</span></li>
+<li>Files are exported for print and for the web (see Deliverables).<span class="std">GA1.5</span></li>
+</ul></section>
+
+<section class="b-sec"><h2>Process</h2>
+<ol>
+<li><b>Research.</b> Read about the film and watch a teacher-approved trailer or clip. List 10 images, objects, or moods you notice.</li>
+<li><b>Thumbnails.</b> Sketch 3 different ideas on a 5×5 grid sheet. Star the strongest.</li>
+<li><b>Build the art.</b> Open the Smart Object and create your artwork using your style’s techniques.</li>
+<li><b>Set the type.</b> Fill the text row with Dynamic Text and build a clear hierarchy.</li>
+<li><b>Critique.</b> Trade with a classmate and check each other’s poster against this brief.</li>
+<li><b>Revise and submit.</b> Make changes, export, and post to ${esc(CONFIG.submitTo)}.</li>
+</ol></section>
+
+<section class="b-sec"><h2>Deliverables</h2>
+<ul>
+<li>Layered Photoshop file (.psd) with the Smart Object intact.</li>
+<li>Print export and web export, using the settings your teacher gives you.<span class="std">GA1.5</span></li>
+<li>Source log for any outside image (title, author, source, license).</li>
+<li>Design rationale, 3–4 sentences: Who is the audience? What is the poster’s purpose? How do your style and grid choices fit this film?<span class="std">GA1.1</span></li>
+</ul>
+<p><b>My tagline idea:</b></p><div class="write"></div>
+<p style="margin-top:14px"><b>My two motifs:</b></p><div class="write"></div></section>
+
+<p class="b-foot">Toppenish High School CTE, ${esc(CONFIG.course)}. Standards are scored 4-3-2-1. Deadlines and work habits are scored separately under 21C.</p>`;
+}
+function showBrief(){
+  const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style); if(!f||!s) return;
+  $("brief").innerHTML=briefHTML(f,s,pick.name.trim());
+  $("briefWrap").hidden=false; $("toolMsg").textContent="";
+  $("briefWrap").scrollIntoView({behavior:"smooth"});
+}
+$("go").addEventListener("click",showBrief);
+$("againBtn").addEventListener("click",()=>{ $("briefWrap").hidden=true; $("s1").scrollIntoView({behavior:"smooth"}); });
+$("printBtn").addEventListener("click",()=>{ try{ window.print(); }catch(e){ $("toolMsg").textContent="Printing isn’t available here. Use Download brief, then print the file."; } });
+$("dlBtn").addEventListener("click",async()=>{
+  const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style);
+  const css=[...document.querySelectorAll("style")].map(x=>x.textContent).join("\n");
+  const doc=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Brief: ${esc(f.title)} (${esc(s.name)})</title><link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet"><style>${css} body{background:#fff;color:#151416} .brief{margin:0 auto;border:0}</style></head><body><article class="brief">${$("brief").innerHTML}</article></body></html>`;
+  const file=("brief-"+f.title+"-"+s.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/-+$/,"")+".html";
+  let dl=null; try{ dl = window.claude ? await claude.use("downloads") : null; }catch(e){}
+  if (dl){
+    try{ await dl.save({filename:file,data:doc}); $("toolMsg").textContent="Saved."; }
+    catch(e){ if(!e||e.code!=="declined") $("toolMsg").textContent="The download didn’t work here. Try Print instead."; }
+  } else {
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([doc],{type:"text/html"})); a.download=file; document.body.append(a); a.click(); a.remove();
+  }
+});
+
+document.getElementById("heroTemplate").innerHTML=templateSVG(false);
+renderPickers();
+</script>
+</body>
+</html>
