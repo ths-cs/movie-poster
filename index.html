@@ -110,7 +110,7 @@ button,input{font:inherit;color:inherit}
 .bb-l{display:flex;flex-direction:column;justify-content:flex-start}
 .bb-title{font-family:"Archivo",Impact,sans-serif;font-variation-settings:"wdth" 62;font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.005em;overflow-wrap:anywhere}
 .bb-tag{font-family:Georgia,serif;font-style:italic;font-size:2.4cqw;margin-top:1.2cqw;color:#5C5960}
-.bb-r{display:flex;flex-direction:column;font-family:"Archivo",Arial,sans-serif;font-size:1.45cqw;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.bb-r{display:flex;flex-direction:column;font-family:"Archivo",Arial,sans-serif;font-variation-settings:"wdth" 100;font-size:1.45cqw;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
 .bb-ev{border-top:1px solid #151416;margin-top:.9cqw;padding-top:.9cqw}
 .bb-me{margin-top:auto;padding-top:1.5cqw;text-transform:none;letter-spacing:0;font-size:1.25cqw;color:#5C5960}
 .bb-n{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:#822336;color:#fff;text-align:center;font-size:12px;font-weight:700;font-family:Arial,sans-serif;font-style:normal;letter-spacing:0;margin-right:6px;vertical-align:middle}
@@ -573,7 +573,7 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <h3>Hallmarks your poster must show</h3>
 <ul>${s.hallmarks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
 <h3>Color</h3><p>${esc(s.color)}</p>
-<h3>Type</h3><p>${esc(s.type)} Use no more than two type families on the whole poster.</p>
+<h3>Type</h3><p>${esc(s.type)} This applies to any type in your artwork. Use no more than two type families there. The billing block uses the series fonts listed in its own section.</p>
 <h3>How this style uses the grid</h3><p>${esc(s.grid)}</p>
 <h3>Photoshop techniques that fit</h3>
 <ul>${s.ps.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
@@ -595,7 +595,7 @@ ${billingSec(f,name)}
 <ul class="check">
 <li>Poster clearly feels like the ${esc(s.name)} style and shows all three hallmarks.</li>
 <li>Design choices fit the audience and purpose, with clear hierarchy in the text row.<span class="std">GA1.1</span></li>
-<li>The text row has all five billing-block items, typed exactly as shown, with the title largest and nothing crossing from column 3 into column 4.<span class="std">GA1.1</span></li>
+<li>The text row has all five billing-block items, typed exactly as shown, with the title largest, set in the series fonts (Archivo and Georgia), and nothing crossing from column 3 into column 4.<span class="std">GA1.1</span></li>
 <li>All artwork is inside the Smart Object, which stays a Smart Object (never rasterized or flattened).<span class="std">GA1.3</span></li>
 <li>Inside the Smart Object, layers are named and grouped, and you use at least one layer mask and one adjustment layer.<span class="std">GA1.3</span></li>
 <li>At least one element is built with the Pen tool or shape tools, and at least one style technique from the list above is used.<span class="std">GA1.4</span></li>
@@ -642,11 +642,11 @@ function billingSec(f,name){
  <div class="bb-r"><div>${esc(credit)}<br>${esc(meta)}</div><div class="bb-ev"><b>${esc(CONFIG.eventLines[0])}</b><br>${esc(CONFIG.eventLines[1])}</div><div class="bb-me">Poster design: ${esc(who)}</div></div>
 </div>
 <table class="spec bb-spec"><tbody>
-<tr><td><span class="bb-n">1</span>Title</td><td>${esc(f.title.toUpperCase())}</td><td>Largest type on the poster. Fills the width of columns 1–3, about 72–120 pt. It may break onto two lines.</td></tr>
-<tr><td><span class="bb-n">2</span>Tagline</td><td>Your own, 8 words or fewer</td><td>18–24 pt, directly under the title.</td></tr>
-<tr><td><span class="bb-n">3</span>Film credit</td><td>${esc(credit.toUpperCase())}<br>${esc(meta)}</td><td>10–12 pt, all caps, letter-spaced, columns 4–5.</td></tr>
-<tr><td><span class="bb-n">4</span>Event</td><td>${esc(CONFIG.eventLines[0].toUpperCase())}<br>${esc(CONFIG.eventLines[1].toUpperCase())}</td><td>Same size as the film credit, first line bold, with a thin rule above it.</td></tr>
-<tr><td><span class="bb-n">5</span>Designer credit</td><td>Poster design: ${esc(who)}</td><td>8–9 pt, sitting on the bottom edge of the row.</td></tr>
+<tr><td><span class="bb-n">1</span>Title</td><td>${esc(f.title.toUpperCase())}</td><td><b>Archivo ExtraCondensed Black</b>, all caps. Largest type on the poster. Fills the width of columns 1–3, about 72–120 pt. It may break onto two lines.</td></tr>
+<tr><td><span class="bb-n">2</span>Tagline</td><td>Your own, 8 words or fewer</td><td><b>Georgia Italic</b>, 18–24 pt, directly under the title.</td></tr>
+<tr><td><span class="bb-n">3</span>Film credit</td><td>${esc(credit.toUpperCase())}<br>${esc(meta)}</td><td><b>Archivo Regular</b>, 10–12 pt, all caps, tracking +100, columns 4–5.</td></tr>
+<tr><td><span class="bb-n">4</span>Event</td><td>${esc(CONFIG.eventLines[0].toUpperCase())}<br>${esc(CONFIG.eventLines[1].toUpperCase())}</td><td>Same size as the film credit. First line <b>Archivo Bold</b>, second line <b>Archivo Regular</b>, with a 1 pt rule above.</td></tr>
+<tr><td><span class="bb-n">5</span>Designer credit</td><td>Poster design: ${esc(who)}</td><td><b>Archivo Regular</b>, 8–9 pt, sentence case, sitting on the bottom edge of the row.</td></tr>
 </tbody></table>
 <h3>Alignment rules</h3>
 <ul>
@@ -654,7 +654,21 @@ function billingSec(f,name){
 <li>The designer credit sits on the bottom edge of the text row.</li>
 <li>Nothing crosses the gutter between column 3 and column 4.</li>
 </ul>
-<p>Your type families still follow your style’s type guidance. The positions and sizes stay the same for everyone.</p></section>`;
+<h3>Series fonts</h3>
+<p>The billing block uses the same fonts on every poster, so the whole series looks like one set. Your style shows up in your artwork, and any type inside the Smart Object follows your style’s type guidance.</p>
+<ul>
+<li><b>Archivo ExtraCondensed Black:</b> title</li>
+<li><b>Georgia Italic:</b> tagline (already on Windows)</li>
+<li><b>Archivo Regular and Archivo Bold:</b> film credit, event, and designer credit</li>
+</ul>
+<h3>Install Archivo</h3>
+<ol>
+<li>Go to <a href="https://fonts.google.com/specimen/Archivo" target="_blank" rel="noopener">fonts.google.com/specimen/Archivo</a> and click <b>Get font</b>, then <b>Download all</b>.</li>
+<li>Unzip the download and open the <b>static</b> folder.</li>
+<li>Right-click <b>Archivo_ExtraCondensed-Black.ttf</b>, <b>Archivo-Regular.ttf</b>, and <b>Archivo-Bold.ttf</b>, then choose <b>Install</b>.</li>
+<li>Quit and reopen Photoshop so the fonts show up in the font list.</li>
+</ol>
+<p>The billing block fonts don’t count toward your two-type-family limit.</p></section>`;
 }
 function showBrief(){
   const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style); if(!f||!s) return;
