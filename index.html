@@ -107,9 +107,6 @@ button,input{font:inherit;color:inherit}
 .check li::before{content:"";position:absolute;left:-22px;top:4px;width:13px;height:13px;border:2px solid #151416;border-radius:2px}
 .note{background:#F3F2F0;border-left:4px solid #822336;padding:10px 14px;margin:10px 0}
 .write{border-bottom:1px solid #9A979D;height:28px}
-.pdfmode{width:720px!important;max-width:none!important;border:0!important;padding:0!important;font-size:13.5px!important;background:#fff}
-.pdfmode .two{grid-template-columns:minmax(0,1fr) 200px}
-.pdfmode .rb-lv{grid-template-columns:repeat(4,minmax(0,1fr))}
 .motif{border:1px solid #CFCDD1;border-radius:4px;padding:12px 16px;margin:12px 0;background:#FAFAF9;break-inside:avoid}
 .motif h3{margin-top:4px!important}
 .trailer a{color:#822336;font-weight:700;overflow-wrap:anywhere}
@@ -145,8 +142,11 @@ button,input{font:inherit;color:inherit}
   body{background:#fff}
   .noprint{display:none!important}
   #briefWrap{padding:0}
-  .brief{border:0;padding:0;max-width:none;font-size:11.5pt}
-  .b-sec{break-inside:avoid-page}
+  .brief{border:0;padding:0;max-width:none;font-size:11pt}
+  .b-sec{margin-top:18px;padding-top:12px}
+  .b-sec h2,.b-sec h3,.motif h3{break-after:avoid}
+  .b-top,.b-title,.note,.motif,.bb,.rb-row,.spec tr,.check li,.b-sec li,.b-sec p,.two,.write{break-inside:avoid}
+  .trailer a{text-decoration:underline}
 }
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* teacher tracker */
@@ -256,8 +256,8 @@ button,input{font:inherit;color:inherit}
 
 <div class="wrap" id="briefWrap" hidden>
   <div class="tools noprint">
+    <button class="btn" id="dlBtn">Save as PDF</button>
     <button class="btn" id="printBtn">Print</button>
-    <button class="btn" id="dlBtn">Download PDF</button>
     <button class="btn" id="againBtn">Change my picks</button>
   </div>
   <p class="msg noprint" id="toolMsg" aria-live="polite"></p>
@@ -791,50 +791,19 @@ function showBrief(){
 }
 $("go").addEventListener("click",showBrief);
 $("againBtn").addEventListener("click",()=>{ $("briefWrap").hidden=true; $("s1").scrollIntoView({behavior:"smooth"}); });
-$("printBtn").addEventListener("click",()=>{ try{ window.print(); }catch(e){ $("toolMsg").textContent="Printing isn’t available here. Use Download brief, then print the file."; } });
-const H2P_URL="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
-function loadH2P(){
-  if(window.html2pdf) return Promise.resolve();
-  return new Promise((res,rej)=>{ const sc=document.createElement("script"); sc.src=H2P_URL; sc.onload=res; sc.onerror=rej; document.head.append(sc); });
+$("printBtn").addEventListener("click",()=>printBrief(""));
+function briefFile(){
+  const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style), who=(pick.name||"").trim();
+  return ("brief-"+(who?who+"-":"")+(f?f.title:"")+"-"+(s?s.name:"")).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 }
-$("dlBtn").addEventListener("click",async()=>{
-  const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style); if(!f||!s) return;
-  const btn=$("dlBtn"), msg=$("toolMsg");
-  const who=(pick.name||"").trim();
-  const file=("brief-"+(who?who+"-":"")+f.title+"-"+s.name).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+".pdf";
-  btn.disabled=true; msg.textContent="Making your PDF…";
-  let blob;
-  try{
-    await loadH2P();
-    try{ await document.fonts.ready; }catch(e){}
-    const node=$("brief").cloneNode(true); node.removeAttribute("id"); node.classList.add("pdfmode");
-    node.querySelectorAll("svg[viewBox]").forEach(sv=>{ const v=sv.getAttribute("viewBox").split(/[\s,]+/).map(Number); const w=200; sv.setAttribute("width",w); sv.setAttribute("height",Math.round(w*v[3]/v[2])); sv.style.width=w+"px"; sv.style.height=Math.round(w*v[3]/v[2])+"px"; });
-    node.querySelectorAll(".b-sec > h2, .b-sec > h3, .motif > h3").forEach(hd=>{ const nx=hd.nextElementSibling; if(!nx) return; const k=document.createElement("div"); k.className="keep"; hd.before(k); k.append(hd,nx); });
-    const foot=node.querySelector(".b-foot"), rows=node.querySelectorAll(".rb-row"), last=rows[rows.length-1];
-    if(foot&&last){ const k=document.createElement("div"); k.className="keep"; last.before(k); k.append(last,foot); }
-    const sx=window.scrollX, sy=window.scrollY; window.scrollTo(0,0);
-    blob=await html2pdf().set({
-      margin:[0.5,0.5,0.6,0.5],
-      image:{type:"jpeg",quality:0.95},
-      html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",scrollX:0,scrollY:0,windowWidth:1100},
-      jsPDF:{unit:"in",format:"letter",orientation:"portrait"},
-      pagebreak:{mode:["css"],avoid:[".keep",".b-top",".b-title",".b-sec h2",".b-sec h3","p","li","tr",".note",".motif",".bb",".rb-row",".write","svg"]}
-    }).from(node).outputPdf("blob");
-    window.scrollTo(sx,sy);
-  }catch(e){
-    btn.disabled=false; msg.textContent="Couldn’t make the PDF here. Use Print and choose Save as PDF instead."; return;
-  }
-  let dl=null; try{ dl = window.claude ? await claude.use("downloads") : null; }catch(e){}
-  if (dl){
-    try{ await dl.save({filename:file,data:blob}); msg.textContent="Saved."; }
-    catch(e){ msg.textContent = (e&&e.code==="declined") ? "" : "The download didn’t work here. Use Print and choose Save as PDF instead."; }
-  } else {
-    const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=file; document.body.append(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(a.href),10000);
-    msg.textContent="PDF downloaded.";
-  }
-  btn.disabled=false;
-});
+function printBrief(tip){
+  const old=document.title; document.title=briefFile();
+  $("toolMsg").textContent=tip||"";
+  const restore=()=>{ document.title=old; window.removeEventListener("afterprint",restore); };
+  window.addEventListener("afterprint",restore);
+  try{ window.print(); }catch(e){ restore(); $("toolMsg").textContent="Printing isn’t available in this view. Open the brief link in Chrome or Edge, then try again."; }
+}
+$("dlBtn").addEventListener("click",()=>printBrief("In the print window, set Destination to “Save as PDF,” then click Save."));
 
 /* ============ Teacher tracker (#teacher) ============ */
 const TKEY="ga1poster-tracker";
