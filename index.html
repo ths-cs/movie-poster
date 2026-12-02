@@ -498,15 +498,15 @@ const RUBRIC_GA1 = [
 
 const RUBRIC_GA2 = [
  {label:"Production Art", code:"GA2.3", std:"Advanced Digital Production", primary:true,
-  crit:"Text-free art built non-destructively across Photoshop and Illustrator shows the style’s three hallmarks on the grid",
-  d4:"Complex, efficient workflow: vector and raster work combine into professional, fully editable art, and all three hallmarks are unmistakable",
-  d3:"Art shows all three hallmarks and aligns to the grid; an Illustrator motif is placed as a Vector Smart Object; masks and adjustment layers keep the file non-destructive; no text",
-  d2:"Final art is acceptable but the workflow has destructive shortcuts, the vector element is rasterized or missing, or hallmarks read only partly",
+  crit:"Text-free art built non-destructively in Photoshop shows the style’s three hallmarks on the grid",
+  d4:"Complex, efficient workflow: shape layers, Smart Objects, and Smart Filters combine into professional, fully editable art, and all three hallmarks are unmistakable",
+  d3:"Art shows all three hallmarks and aligns to the grid; the motif is built with the Pen tool or shape layers; masks and adjustment layers keep the file non-destructive; no text",
+  d2:"Final art is acceptable but the workflow has destructive shortcuts, the motif is rasterized or missing clean shape work, or hallmarks read only partly",
   d1:"Art is incomplete, text appears in the art, or the file needed heavy support"},
  {label:"Series Layout", code:"GA2.5", std:"Layout & Publishing", primary:false,
-  crit:"InDesign layout places the art to the bleed and sets the billing block with the series paragraph styles",
+  crit:"InDesign layout places the art in rows 1–4 and sets the billing block with the series paragraph styles",
   d4:"Layout is exact and professional: every item sits on the grid, type is refined (kerning, tracking, leading), and the styles are ready for the whole series",
-  d3:"All five billing-block items use the five series paragraph styles in the series fonts with no overrides; art runs to the bleed; everything aligns to the 5×5 grid",
+  d3:"All five billing-block items use the five series paragraph styles in the series fonts with no overrides; art fills rows 1–4 inside the margins; everything aligns to the 5×5 grid",
   d2:"Layout works, but styles are missing or overridden, items sit off the grid, or the hierarchy is weak",
   d1:"Layout is incomplete or ignores the grid and series specs"},
  {label:"Client & Legal", code:"GA2.2", std:"Client Brief, Communication & Legal Practice", primary:false,
@@ -516,10 +516,10 @@ const RUBRIC_GA2 = [
   d2:"Revision log or TASL credits are incomplete, or feedback is only partly acted on",
   d1:"Ignores the brief or feedback, or uses unlicensed images, official art, or actor likenesses"},
  {label:"Pre-Press & Print", code:"GA2.4", std:"Pre-Press & Output", primary:false,
-  crit:"Poster is preflighted, exported, printed, and trimmed to spec",
+  crit:"Poster is preflighted, exported, and printed to spec",
   d4:"Preflights independently, catches and fixes issues before proofing, and the final print needs no reprint",
-  d3:"Preflight shows no errors; PDF/X-4 has 0.125 in bleed and crop marks; images are 300 ppi CMYK; the print is trimmed cleanly to 11 × 17",
-  d2:"Output has errors that need a reprint or correction (missing bleed, low resolution, RGB, missing fonts)",
+  d3:"Preflight shows no errors; PDF/X-4 is exported at 11 × 17; images are 300 ppi CMYK; the print is clean and correctly sized",
+  d2:"Output has errors that need a reprint or correction (low resolution, RGB, missing fonts, wrong page size)",
   d1:"Files are not output-ready"}
 ];
 const RUBRICS = {GA1:RUBRIC_GA1, GA2:RUBRIC_GA2};
@@ -539,7 +539,7 @@ const THUMBS = {
 };
 
 /* ============ Template diagram ============ */
-function templateSVG(labels,bleed){
+function templateSVG(labels,bleed,ind){
   // 11x17 in at 20 px/in: margin .375 in = 7.5, gutter .25 = 5, column 1.85 in = 37, row 3.05 in = 61
   const M=7.5,G=5,C=37,R=61; let s=`<rect x="0" y="0" width="220" height="340" fill="#fff" stroke="#151416" stroke-width="1.5"/>`;
   const artH=4*R+3*G;
@@ -552,10 +552,10 @@ function templateSVG(labels,bleed){
   const ty=M+4*(R+G);
   s+=`<rect x="${M}" y="${ty}" width="${5*C+4*G}" height="${R}" fill="#822336" opacity=".1"/>`;
   s+=`<text x="110" y="${M+artH/2}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="15" fill="#fff">ARTWORK</text>`;
-  s+=`<text x="110" y="${M+artH/2+16}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" fill="#fff">${bleed?"Rows 1–4, runs into the bleed":"Smart Object, rows 1–4"}</text>`;
+  s+=`<text x="110" y="${M+artH/2+16}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" fill="#fff">${bleed?"Rows 1–4, runs into the bleed":ind?"Placed art file, rows 1–4":"Smart Object, rows 1–4"}</text>`;
   s+=`<text x="110" y="${ty+R/2+4}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" fill="#822336">TEXT ROW</text>`;
   if(labels){
-    s+=`<text x="110" y="${ty+R/2+17}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" fill="#822336">${bleed?"InDesign paragraph styles":"Dynamic Text"}</text>`;
+    s+=`<text x="110" y="${ty+R/2+17}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" fill="#822336">${bleed||ind?"InDesign paragraph styles":"Dynamic Text"}</text>`;
   }
   return s;
 }
@@ -602,7 +602,7 @@ function briefHTML(f,s,name,c){
 
 <section class="b-sec"><h2>The client and the job</h2>
 <p><b>Client:</b> ${esc(CONFIG.client)}. The series screens great 20th-century films for students and families who have never seen them.</p>
-<p><b>Your job:</b> Design a new poster for <i>${esc(f.title)}</i> that makes a teenager who has never heard of it want to watch it. The poster must feel like the <b>${esc(s.name)}</b> style and be built on the 5×5 grid${g2?", printed, and trimmed, ready to hang":" template"}.</p>
+<p><b>Your job:</b> Design a new poster for <i>${esc(f.title)}</i> that makes a teenager who has never heard of it want to watch it. The poster must feel like the <b>${esc(s.name)}</b> style and be built on the 5×5 grid${g2?" and printed, ready to hang":" template"}.</p>
 <p><b>Audience:</b> high school students and their families. <b>Purpose:</b> promote a screening and spark curiosity about an older film.</p>
 ${g2?`<p><b>Client meetings:</b> You’ll meet the client twice: check-in 1 to approve your concept, and check-in 2 to review your draft. Record every question, request, and change in your revision log.${tag("GA2.2")}</p>`:""}</section>
 
@@ -633,7 +633,6 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <h3>How this style uses the grid</h3><p>${esc(s.grid)}</p>
 <h3>Photoshop techniques that fit</h3>
 <ul>${s.ps.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
-${g2?`<h3>Illustrator</h3><p>Build at least one motif as vector art in Illustrator, then place it in your Photoshop art as a Vector Smart Object so it stays editable.</p>`:""}
 <p><b>Avoid:</b> ${esc(s.avoid)}</p></section>
 
 ${g2?specsGA2():specsGA1()}
@@ -660,16 +659,15 @@ function specsGA1(){ return `<section class="b-sec"><h2>Technical specs</h2>
 <svg viewBox="0 0 220 340" role="img" aria-label="Template diagram">${templateSVG(true)}</svg></div></section>`; }
 function specsGA2(){ return `<section class="b-sec"><h2>Technical specs</h2>
 <div class="two"><table class="spec"><tbody>
-<tr><td>Art file (Photoshop)</td><td>11.25 × 13.45 in, 300 ppi, CMYK. Covers rows 1–4 plus 0.125 in bleed on the top, left, and right. Pure artwork only: no words, letters, or numbers.</td></tr>
-<tr><td>Art file guides</td><td>Trim at 0.125 in from the top, left, and right edges. First column starts 0.5 in from the left edge (0.125 in bleed + 0.375 in margin). Columns 1.85 in, gutters 0.25 in.</td></tr>
-<tr><td>Vector motif (Illustrator)</td><td>At least one motif built in Illustrator and placed in Photoshop as a Vector Smart Object.</td></tr>
-<tr><td>Layout (InDesign)</td><td>11 × 17 in, 0.125 in bleed on all sides, 0.375 in margins. Layout &gt; Create Guides: 5 rows, 5 columns, 0.25 in gutters, fit to margins.</td></tr>
-<tr><td>Art placement</td><td>Place the art file so its top-left corner sits on the bleed corner. It fills rows 1–4 and runs off the top, left, and right edges.</td></tr>
+<tr><td>Art file (Photoshop)</td><td>10.25 × 12.95 in, 300 ppi, CMYK. The same size as rows 1–4 of the grid (the GA1 artwork area). Pure artwork only: no words, letters, or numbers.</td></tr>
+<tr><td>Art file guides</td><td>View &gt; Guides &gt; New Guide Layout: 5 columns and 4 rows, 0.25 in gutters, no margins. Columns are 1.85 in wide and rows 3.05 in tall.</td></tr>
+<tr><td>Layout (InDesign)</td><td>11 × 17 in, no bleed, 0.375 in margins. Layout &gt; Create Guides: 5 rows, 5 columns, 0.25 in gutters, Fit Guides to Margins. This is the same grid as the GA1 template.</td></tr>
+<tr><td>Art placement</td><td>Place the art file in a frame that fills rows 1–4, with its top-left corner on the top-left margin corner (0.375 in, 0.375 in).</td></tr>
 <tr><td>Text row</td><td>Row 5, set in InDesign with the five series paragraph styles (next section). Keep all type live.</td></tr>
-<tr><td>Print file</td><td>PDF/X-4 with crop marks and 0.125 in bleed.</td></tr>
-<tr><td>Output</td><td>Printed on 12 × 18 in stock on the Canon imagePRESS C710, then trimmed to 11 × 17 in on the Duplo DC-618.</td></tr>
+<tr><td>Print file</td><td>PDF/X-4 at 11 × 17 in.</td></tr>
+<tr><td>Output</td><td>Printed on 11 × 17 in stock on the Canon imagePRESS C710. The 0.375 in white margin means no trimming.</td></tr>
 </tbody></table>
-<svg viewBox="-8 -8 236 356" role="img" aria-label="Layout diagram with bleed">${templateSVG(true,true)}</svg></div></section>`; }
+<svg viewBox="0 0 220 340" role="img" aria-label="InDesign layout diagram">${templateSVG(true,false,true)}</svg></div></section>`; }
 function restGA1(s){ return `<section class="b-sec"><h2>Requirements checklist</h2>
 <ul class="check">
 <li>Poster clearly feels like the ${esc(s.name)} style and shows all three hallmarks.</li>
@@ -709,34 +707,33 @@ function restGA2(s){ const tag=k=>`<span class="std">${k}</span>`; return `<sect
 <li>Concept approved at client check-in 1 and draft reviewed at check-in 2, with both recorded in your revision log.${tag("GA2.2")}</li>
 <li>Every outside image has a complete TASL credit; no official poster art, film stills, or actor likenesses.${tag("GA2.2")}</li>
 <li>The artwork has no text at all: no words, letters, or numbers.${tag("GA2.3")}</li>
-<li>An Illustrator motif is placed as a Vector Smart Object, with at least one layer mask and one adjustment layer, and nothing is rasterized.${tag("GA2.3")}</li>
+<li>Your motif is built with the Pen tool or shape layers, you use at least one layer mask and one adjustment layer, and nothing is rasterized.${tag("GA2.3")}</li>
 <li>Key edges in your artwork line up with the grid as described for your style.${tag("GA2.3")}</li>
 <li>The billing block has all five items, each set with its series paragraph style and no overrides.${tag("GA2.5")}</li>
-<li>The art runs into the bleed on the top, left, and right, and everything else sits on the 5×5 grid.${tag("GA2.5")}</li>
-<li>The Preflight panel shows no errors, and the PDF/X-4 has crop marks and bleed.${tag("GA2.4")}</li>
-<li>The poster is printed on the imagePRESS and trimmed cleanly to 11 × 17 on the Duplo.${tag("GA2.4")}</li>
+<li>The art fills rows 1–4 inside the margins, and everything sits on the 5×5 grid.${tag("GA2.5")}</li>
+<li>The Preflight panel shows no errors, and the PDF/X-4 is exported at 11 × 17.${tag("GA2.4")}</li>
+<li>The poster is printed cleanly on 11 × 17 stock on the imagePRESS.${tag("GA2.4")}</li>
 </ul></section>
 
 <section class="b-sec"><h2>Process</h2>
 <ol>
 <li><b>Clarify the brief.</b> Write questions for the client. Record the answers in your revision log.</li>
 <li><b>Research.</b> Watch the trailer, list 10 images, objects, or moods, choose 2 motifs, and draft your tagline.</li>
-<li><b>Concepts.</b> Sketch 3 thumbnails on a 5×5 grid sheet with bleed. Pitch your strongest at client check-in 1.</li>
-<li><b>Art in Photoshop.</b> Set up the full-bleed art file and build your composition non-destructively.</li>
-<li><b>Vector in Illustrator.</b> Build your motif and place it as a Vector Smart Object.</li>
+<li><b>Concepts.</b> Sketch 3 thumbnails on a 5×5 grid sheet. Pitch your strongest at client check-in 1.</li>
+<li><b>Art in Photoshop.</b> Set up the art file to the grid and build your composition non-destructively.</li>
 <li><b>Client check-in 2.</b> Show your draft, log the feedback, and revise.</li>
-<li><b>Layout in InDesign.</b> Place the art to the bleed and set the billing block with the series paragraph styles.</li>
+<li><b>Layout in InDesign.</b> Build the 5×5 grid layout, place the art in rows 1–4, and set the billing block with the series paragraph styles.</li>
 <li><b>Preflight and proof.</b> Fix every preflight error, export PDF/X-4, and check a letter-size proof.</li>
-<li><b>Print and trim.</b> Print on the imagePRESS and trim on the Duplo. You need a 3 on the GA2.1 check-off for each machine to run it on your own.</li>
+<li><b>Print.</b> Print on 11 × 17 stock on the imagePRESS. You need a 3 on the imagePRESS GA2.1 check-off to run it on your own.</li>
 <li><b>Submit.</b> Post your files and logs to ${esc(CONFIG.submitTo)} and turn in your printed poster.</li>
 </ol></section>
 
 <section class="b-sec"><h2>Deliverables</h2>
 <ul>
-<li>Photoshop art file (.psd) with Smart Objects intact, and the Illustrator file (.ai) for your motif.${tag("GA2.3")}</li>
+<li>Photoshop art file (.psd) with layers and Smart Objects intact.${tag("GA2.3")}</li>
 <li>InDesign package: a folder with the .indd file, links, and fonts.${tag("GA2.5")}</li>
-<li>Print PDF (PDF/X-4 with crop marks and bleed).${tag("GA2.4")}</li>
-<li>Printed poster, trimmed to 11 × 17.${tag("GA2.4")}</li>
+<li>Print PDF (PDF/X-4, 11 × 17).${tag("GA2.4")}</li>
+<li>Printed 11 × 17 poster.${tag("GA2.4")}</li>
 <li>Revision log: client questions, check-ins 1 and 2, and critique notes.${tag("GA2.2")}</li>
 <li>TASL source log for any outside image.${tag("GA2.2")}</li>
 <li>Design rationale, 3–4 sentences: How do your style, motif, and layout choices answer the brief?${tag("GA2.2")}</li>
