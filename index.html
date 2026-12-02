@@ -235,6 +235,15 @@ button,input{font:inherit;color:inherit}
       <button class="btn primary" id="tAddBtn">Add to roster</button>
     </div>
   </section>
+  <section class="tpanel noprint">
+    <h2>Paste student details</h2>
+    <p class="tstats">Paste the lines students copied with “Copy brief details,” one per line. You can paste a whole column from a form’s response sheet. Students already on the list are updated, and new names are added.</p>
+    <div class="trow">
+      <label class="sr" for="tPaste">Student details, one per line</label>
+      <textarea id="tPaste" placeholder="Shawn Hayden | GA2 | Lawrence of Arabia | Zine Xerox Collage | GA2-POSTER-LAWRENCE-ZINE"></textarea>
+      <button class="btn primary" id="tPasteBtn">Update tracker</button>
+    </div>
+  </section>
   <div class="tfilter noprint"><label>Show<select id="tFilter"><option value="all">Both classes</option><option value="GA1">GA1 only</option><option value="GA2">GA2 only</option></select></label></div>
   <section class="tpanel" id="tSummary"></section>
   <div class="tscroll">
@@ -257,6 +266,7 @@ button,input{font:inherit;color:inherit}
 <div class="wrap" id="briefWrap" hidden>
   <div class="tools noprint">
     <button class="btn" id="dlBtn">Save as PDF</button>
+    <button class="btn" id="cpBtn">Copy brief details</button>
     <button class="btn" id="againBtn">Change my picks</button>
   </div>
   <p class="msg noprint" id="toolMsg" aria-live="polite"></p>
@@ -791,6 +801,19 @@ function showBrief(){
 $("go").addEventListener("click",showBrief);
 $("againBtn").addEventListener("click",()=>{ $("briefWrap").hidden=true; $("s1").scrollIntoView({behavior:"smooth"}); });
 
+function detailsLine(){
+  const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style);
+  return [(pick.name||"").trim(), pick.course, f.title, s.name, briefCode(f,s,pick.course)].join(" | ");
+}
+$("cpBtn").addEventListener("click",async()=>{
+  const msg=$("toolMsg");
+  if(!(pick.name||"").trim()){ msg.textContent="Type your name in step 3, then copy again."; $("who").focus(); return; }
+  const line=detailsLine();
+  let ok=false;
+  try{ await navigator.clipboard.writeText(line); ok=true; }
+  catch(e){ const ta=document.createElement("textarea"); ta.value=line; document.body.append(ta); ta.select(); try{ ok=document.execCommand("copy"); }catch(x){} ta.remove(); }
+  msg.textContent = ok ? "Copied: "+line+". Paste it into the form your teacher posted." : "Copy didn’t work here. Select this line and copy it: "+line;
+});
 function briefFile(){
   const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style), who=(pick.name||"").trim();
   return ("brief-"+(who?who+"-":"")+(f?f.title:"")+"-"+(s?s.name:"")).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
@@ -854,6 +877,33 @@ $("tAddBtn").addEventListener("click",()=>{
   const have=new Set(roster.map(r=>r.name.toLowerCase())); let n=0;
   $("tAdd").value.split(/\r?\n/).map(norm).filter(Boolean).forEach(name=>{ if(!have.has(name.toLowerCase())){ roster.push({name,course:$("tAddCls").value,film:"",style:""}); have.add(name.toLowerCase()); n++; } });
   $("tAdd").value=""; saveRoster(); renderTracker(); tMsg(n?`Added ${n} student${n>1?"s":""}.`:"Those names are already on the list.");
+});
+function applyDetails(text){
+  let added=0, updated=0; const bad=[];
+  text.split(/\r?\n/).forEach(raw=>{
+    const line=raw.trim(); if(!line) return;
+    let parts=line.split(/\s*\|\s*|\t/).map(norm).filter(Boolean)
+      .filter(x=>!/@/.test(x) && !/^\d{1,4}[\/-]\d{1,2}[\/-]\d{1,4}/.test(x));
+    if(!parts.length) return;
+    const name=parts[0]; let cls=null, film=null, style=null;
+    const code=parts.find(x=>/^GA[12]-POSTER-/i.test(x));
+    if(code){ const m=code.toUpperCase().match(/^(GA[12])-POSTER-(.+)-([A-Z]+)$/);
+      if(m){ cls=m[1]; film=FILMS.find(f=>f.id.toUpperCase()===m[2])||null; style=STYLES.find(s=>s.id.toUpperCase()===m[3])||null; } }
+    if(!cls){ const c=parts.find(x=>/^GA[12]$/i.test(x)); cls=c?c.toUpperCase():null; }
+    if(!film) film=parts.slice(1).map(findFilm).find(Boolean)||null;
+    if(!style) style=parts.slice(1).map(findStyle).find(Boolean)||null;
+    if(parts.length<2 || (!film && !style)){ bad.push(line); return; }
+    const ex=roster.find(r=>r.name.toLowerCase()===name.toLowerCase());
+    if(ex){ if(cls) ex.course=cls; if(film) ex.film=film.id; if(style) ex.style=style.id; updated++; }
+    else { roster.push({name, course:cls||$("tAddCls").value, film:film?film.id:"", style:style?style.id:""}); added++; }
+  });
+  return {added, updated, bad};
+}
+$("tPasteBtn").addEventListener("click",()=>{
+  const r=applyDetails($("tPaste").value);
+  saveRoster(); renderTracker();
+  $("tPaste").value = r.bad.join("\n");
+  tMsg(`Updated ${r.updated}, added ${r.added}.` + (r.bad.length?` ${r.bad.length} line${r.bad.length>1?"s":""} couldn’t be read and ${r.bad.length>1?"are":"is"} left in the box.`:""));
 });
 $("tFilter").addEventListener("change",e=>{ tFilter=e.target.value; if(tFilter!=="all") $("tAddCls").value=tFilter; renderTracker(); });
 $("tSort").addEventListener("click",()=>{ roster.sort((a,b)=>a.name.localeCompare(b.name)); saveRoster(); renderTracker(); });
