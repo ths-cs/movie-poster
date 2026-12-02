@@ -105,6 +105,8 @@ button,input{font:inherit;color:inherit}
 .check li::before{content:"";position:absolute;left:-22px;top:4px;width:13px;height:13px;border:2px solid #151416;border-radius:2px}
 .note{background:#F3F2F0;border-left:4px solid #822336;padding:10px 14px;margin:10px 0}
 .write{border-bottom:1px solid #9A979D;height:28px}
+.motif{border:1px solid #CFCDD1;border-radius:4px;padding:12px 16px;margin:12px 0;background:#FAFAF9;break-inside:avoid}
+.motif h3{margin-top:4px!important}
 .trailer a{color:#822336;font-weight:700;overflow-wrap:anywhere}
 .bb{container-type:inline-size;border:1.5px solid #151416;background:#fff;color:#151416;margin:12px 0 16px;padding:2.2cqw;display:grid;grid-template-columns:minmax(0,6.05fr) minmax(0,3.95fr);column-gap:2.44%;min-height:20cqw;background-origin:content-box;background-clip:content-box;background-image:repeating-linear-gradient(90deg,transparent 0 18.05%,rgba(130,35,54,.07) 18.05% 20.49%)}
 .bb-l{display:flex;flex-direction:column;justify-content:flex-start}
@@ -354,15 +356,15 @@ const TRAILERS = {
 const STYLES = [
  {id:"swiss",name:"Swiss Grid",origin:"Switzerland, 1950s (International Typographic Style)",
   look:"Clean, structured, and asymmetric. Clarity comes from the grid and the type, not decoration.",
-  hallmarks:["Sans-serif type in a clear size hierarchy","Asymmetric layouts with generous white space","Photos or flat shapes cropped to grid modules"],
+  hallmarks:["A clear size hierarchy: one dominant shape or image with smaller supporting ones","Asymmetric layouts with generous white space","Photos or flat shapes cropped to grid modules"],
   color:"White or light gray base, black type, one strong accent color (often red).",
   type:"Neo-grotesque sans serif such as Neue Haas Grotesk or Helvetica, set flush left.",
   grid:"Snap every edge to a column or row line. Leave at least 2 full modules empty as intentional white space.",
   ps:["Shape layers snapped to guides","A photo clipped into a rectangle with a clipping mask","Black & White adjustment layer"],
-  avoid:"Centered, symmetrical layouts and decorative fonts."},
+  avoid:"Centered, symmetrical layouts and decoration for its own sake."},
  {id:"constructivist",name:"Constructivist",origin:"Soviet Russia, 1920s",
   look:"Bold and dynamic. Energy comes from strong diagonals, flat color blocks, and hard contrast.",
-  hallmarks:["Strong diagonal bands and angled type","Red, black, and off-white","High-contrast photo cutouts"],
+  hallmarks:["Strong diagonal bands and angled shapes","Red, black, and off-white","High-contrast photo cutouts"],
   color:"Red, black, and off-white. Nothing else.",
   type:"Heavy condensed sans serif, such as Bebas Neue or Futura Condensed, often rotated to follow the diagonal.",
   grid:"Run one dominant diagonal from one grid intersection to another. Square up every other block and line of type to the modules.",
@@ -378,15 +380,15 @@ const STYLES = [
   avoid:"Photographs and textures. Keep it flat."},
  {id:"brutalist",name:"Brutalist",origin:"Contemporary design, named after raw concrete architecture",
   look:"Raw and loud. Impact comes from huge scale, harsh crops, and roughness.",
-  hallmarks:["Oversized type or a single giant image","Harsh crops that run off the edge","Black, white, and gray with grit"],
+  hallmarks:["One oversized image or shape that dominates the space","Harsh crops that run off the edge","Black, white, and gray with grit"],
   color:"Black, white, and grays, with at most one harsh accent.",
   type:"Extra condensed heavy sans serif such as Acumin Pro Extra Condensed or Franklin Gothic Condensed, very large.",
   grid:"Let one element fill a huge block, such as all 5 columns by 3 rows, and crop it hard at grid lines.",
   ps:["Add Noise applied as a Smart Filter","Threshold or Levels adjustment layer","Hard crops with layer masks"],
-  avoid:"Delicate details and polite, small type."},
+  avoid:"Delicate details and timid, small shapes."},
  {id:"zine",name:"Zine Xerox Collage",origin:"Punk and DIY zines, 1970s and 1980s",
   look:"DIY and personal. Photocopied images, torn paper, and cut-up letters feel handmade.",
-  hallmarks:["Grainy black-and-white photocopy look","Torn or cut edges and overlapping pieces","Ransom-note or typewriter lettering"],
+  hallmarks:["Grainy black-and-white photocopy look","Torn or cut edges and overlapping pieces","Hand-made marks such as tape, staples, and marker scribbles"],
   color:"Black and white on paper, plus one marker or highlighter color.",
   type:"Typewriter fonts such as Courier, mixed with cut-out letters you build yourself.",
   grid:"Pieces may tilt and overlap, but anchor at least 3 pieces to grid lines so the chaos looks intentional.",
@@ -394,11 +396,11 @@ const STYLES = [
   avoid:"Clean digital gradients and perfectly straight everything."},
  {id:"psychedelic",name:"Psychedelic",origin:"San Francisco concert posters, 1960s",
   look:"Flowing and vibrant. Emotion comes from color clashes and warped, melting shapes.",
-  hallmarks:["Swirling, warped shapes and lettering","Clashing complementary colors","Patterns that fill every space"],
+  hallmarks:["Swirling, warped, melting shapes","Clashing complementary colors","Patterns that fill every space"],
   color:"Vibrating complements such as orange and blue or purple and yellow.",
   type:"A bold base font warped to fit a shape. Keep the bottom-row text readable.",
   grid:"Flowing art can cross modules, but center the main focal shape in columns 2 through 4.",
-  ps:["Wave or Twirl applied as a Smart Filter","Gradient Map adjustment layer","Warp Text on any lettering inside the art"],
+  ps:["Wave or Twirl applied as a Smart Filter","Gradient Map adjustment layer","Liquify or Warp on a Smart Object layer"],
   avoid:"Letting the swirl make the film impossible to recognize."},
  {id:"minimal",name:"Minimalist Negative Space",origin:"Mid-century modern design to today",
   look:"Quiet and clever. One simple image, where the empty space forms a second image.",
@@ -441,10 +443,10 @@ const RUBRIC = [
   "code": "GA1.4",
   "std": "Creating & Modifying Visual Elements",
   "primary": true,
-  "crit": "Photoshop artwork shows the assigned style’s three hallmarks and lines up with the 5×5 grid as the brief describes",
+  "crit": "Text-free Photoshop artwork shows the assigned style’s three hallmarks and lines up with the 5×5 grid as the brief describes",
   "d4": "All three hallmarks are unmistakable; Pen/shape work and style techniques combine into polished, original artwork, and the grid clearly strengthens the composition",
   "d3": "Artwork shows all three style hallmarks, includes at least one accurate Pen tool or shape-tool element and one listed style technique, and key edges align to the grid as described",
-  "d2": "Style reads only partly (1–2 hallmarks), tool work has errors (rough paths, misaligned shapes), or grid alignment is inconsistent",
+  "d2": "Style reads only partly (1–2 hallmarks), tool work has errors (rough paths, misaligned shapes), grid alignment is inconsistent, or text appears in the artwork",
   "d1": "Style is not recognizable, or the artwork is incomplete or needed constant help with tools"
  },
  {
@@ -564,7 +566,17 @@ function briefHTML(f,s,name){
 <p>${esc(f.log)}</p>
 ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TRAILERS[f.id])}" target="_blank" rel="noopener">${esc(TRAILERS[f.id].replace(/^https:\/\/www\./,""))}</a></p>`:""}
 <p><b>Big ideas:</b> ${esc(f.themes)}.</p>
-<p><b>Visual motifs to consider:</b> ${esc(f.motifs)}. Pick one or two and make them your own. You don’t have to use any of these.</p>
+<div class="motif"><h3>What is a motif?</h3>
+<p>A <b>motif</b> is an image, object, or shape that keeps showing up in a story and stands for something bigger than itself. In <i>The Wizard of Oz</i> (1939), Dorothy’s ruby slippers appear again and again, and by the end they stand for her way home.</p>
+<p>On a poster, one strong motif can tell people what a film is about without a single word. That matters here, because your artwork has no text.</p>
+<h3>How to use one</h3>
+<ul>
+<li><b>Pick one or two.</b> A poster with five motifs has no focal point.</li>
+<li><b>Simplify it.</b> Reduce it to a shape someone would recognize from across the room.</li>
+<li><b>Connect it to a big idea.</b> Ask what the object stands for in this film, not only what it is.</li>
+<li><b>Make it yours.</b> Draw it in your style. Don’t copy how the film or its posters show it.</li>
+</ul></div>
+<p><b>Motifs to look for in ${esc(f.title)}:</b> ${esc(f.motifs)}. These are starting points. You may find a better one while you research.</p>
 <div class="note"><b>Image rule:</b> Communicate the film through objects, places, shapes, and symbols. Do not use the official poster, film stills, or photos or likenesses of the actors. Any outside image must be public domain or properly licensed, and listed in your source log.<span class="std">GA1.1</span></div></section>
 
 <section class="b-sec"><h2>Know your style: ${esc(s.name)}</h2>
@@ -573,7 +585,7 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <h3>Hallmarks your poster must show</h3>
 <ul>${s.hallmarks.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
 <h3>Color</h3><p>${esc(s.color)}</p>
-<h3>Type</h3><p>${esc(s.type)} This applies to any type in your artwork. Use no more than two type families there. The billing block uses the series fonts listed in its own section.</p>
+<h3>Type</h3><p>None in your artwork. Your poster speaks through images, shapes, and color alone. Every word lives in the billing block, set in the series fonts.</p>
 <h3>How this style uses the grid</h3><p>${esc(s.grid)}</p>
 <h3>Photoshop techniques that fit</h3>
 <ul>${s.ps.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
@@ -583,7 +595,7 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <div class="two"><table class="spec"><tbody>
 <tr><td>Document</td><td>11 × 17 in poster template (provided). Do not change the size, margins, guides, or grid.</td></tr>
 <tr><td>Grid</td><td>5 columns × 5 rows, 0.375 in margins, 0.25 in gutters. Each module is 1.85 × 3.05 in.</td></tr>
-<tr><td>Artwork area</td><td>Rows 1–4, inside the gray Smart Object (about 10.25 × 12.95 in). Double-click its thumbnail to open it and build your art there.</td></tr>
+<tr><td>Artwork area</td><td>Rows 1–4, inside the gray Smart Object (about 10.25 × 12.95 in). Double-click its thumbnail to open it and build your art there. Pure artwork only: no words, letters, or numbers.</td></tr>
 <tr><td>Text row</td><td>Row 5 only, using the template’s Dynamic Text. Keep all type live (never rasterize it).</td></tr>
 <tr><td>Text row content</td><td>The standard billing block in the next section. Only the tagline is your own writing.</td></tr>
 </tbody></table>
@@ -600,6 +612,7 @@ ${billingSec(f,name)}
 <li>Inside the Smart Object, layers are named and grouped, and you use at least one layer mask and one adjustment layer.<span class="std">GA1.3</span></li>
 <li>At least one element is built with the Pen tool or shape tools, and at least one style technique from the list above is used.<span class="std">GA1.4</span></li>
 <li>Key edges in your artwork line up with the grid as described for your style.<span class="std">GA1.4</span></li>
+<li>The artwork has no text at all: no words, letters, or numbers inside the Smart Object.<span class="std">GA1.4</span></li>
 <li>No official poster art, film stills, or actor likenesses; every outside image is in your source log.<span class="std">GA1.1</span></li>
 <li>Files are exported for print and for the web (see Deliverables).<span class="std">GA1.5</span></li>
 </ul></section>
@@ -655,7 +668,7 @@ function billingSec(f,name){
 <li>Nothing crosses the gutter between column 3 and column 4.</li>
 </ul>
 <h3>Series fonts</h3>
-<p>The billing block uses the same fonts on every poster, so the whole series looks like one set. Your style shows up in your artwork, and any type inside the Smart Object follows your style’s type guidance.</p>
+<p>The billing block uses the same fonts on every poster, so the whole series looks like one set. Your style shows up in your artwork, which has no text at all.</p>
 <ul>
 <li><b>Archivo ExtraCondensed Black:</b> title</li>
 <li><b>Georgia Italic:</b> tagline (already on Windows)</li>
@@ -668,7 +681,7 @@ function billingSec(f,name){
 <li>Right-click <b>Archivo_ExtraCondensed-Black.ttf</b>, <b>Archivo-Regular.ttf</b>, and <b>Archivo-Bold.ttf</b>, then choose <b>Install</b>.</li>
 <li>Quit and reopen Photoshop so the fonts show up in the font list.</li>
 </ol>
-<p>The billing block fonts don’t count toward your two-type-family limit.</p></section>`;
+</section>`;
 }
 function showBrief(){
   const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style); if(!f||!s) return;
