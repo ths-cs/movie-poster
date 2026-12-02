@@ -69,7 +69,9 @@ button,input{font:inherit;color:inherit}
 .namebar{display:flex;gap:12px;flex-wrap:wrap;align-items:end;background:var(--surface);border:2px solid var(--line);border-radius:4px;padding:16px}
 .namebar label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px;flex:1 1 220px}
 .namebar input{border:2px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--paper);font-size:16px}
-.namebar input:focus{border-color:var(--accent);outline:none}
+.namebar input:focus,.namebar select:focus{border-color:var(--accent);outline:none}
+.namebar select{border:2px solid var(--line);border-radius:4px;padding:9px 10px;background:var(--paper);font:inherit;font-size:16px;color:var(--ink)}
+.clsbadge{display:inline-block;margin:0 0 14px;padding:3px 10px;border:2px solid var(--accent);border-radius:3px;color:var(--accent);font-weight:700;font-size:14px;letter-spacing:.02em}
 .picked{flex:2 1 280px;font-size:15px;color:var(--muted)}
 .picked b{color:var(--ink)}
 .btn{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);border-radius:4px;padding:10px 16px;font-weight:700;cursor:pointer}
@@ -151,6 +153,9 @@ button,input{font:inherit;color:inherit}
 .trow{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
 .trow textarea{flex:1 1 320px;min-height:90px;border:2px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--paper);font:inherit;color:var(--ink)}
 .tstats{font-size:15px;margin:0 0 10px}
+.tcls,.tfilter label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700;color:var(--muted)}
+.tcls select,.tfilter select{border:2px solid var(--line);border-radius:4px;padding:8px 10px;background:var(--paper);font:inherit;font-size:15px;color:var(--ink)}
+.tfilter{margin-top:20px;display:flex}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .tchip{font-size:13px;border:1px solid var(--line);border-radius:3px;padding:2px 8px;background:var(--paper)}
 .tchip b{color:var(--accent)}
@@ -178,12 +183,13 @@ button,input{font:inherit;color:inherit}
 <div class="wrap noprint" id="studentView">
   <header class="hero">
     <div>
+      <p class="clsbadge" id="clsBadge">GA1 Graphic Art 1</p>
       <h1 class="display"><span>Classic Film</span><span class="red">Poster Brief</span></h1>
       <p>Pick a 20th-century film, pick a poster style, and get your design brief. Every poster uses the same 11×17 grid template, so your choices decide the look.</p>
     </div>
     <figure>
       <svg id="heroTemplate" viewBox="0 0 220 340" role="img" aria-label="Poster template: 11 by 17 inch page, 5 by 5 grid, artwork smart object in the top four rows, text in the bottom row"></svg>
-      <figcaption>Your template: art lives in the gray Smart Object, type lives in the bottom row.</figcaption>
+      <figcaption>Your poster grid: art fills the top four rows, the billing block sits in the bottom row.</figcaption>
     </figure>
   </header>
 
@@ -222,13 +228,15 @@ button,input{font:inherit;color:inherit}
     <div class="trow">
       <label class="sr" for="tAdd">Student names, one per line</label>
       <textarea id="tAdd" placeholder="Paste names, one per line"></textarea>
+      <label class="tcls">Class<select id="tAddCls"><option value="GA1">GA1</option><option value="GA2">GA2</option></select></label>
       <button class="btn primary" id="tAddBtn">Add to roster</button>
     </div>
   </section>
+  <div class="tfilter noprint"><label>Show<select id="tFilter"><option value="all">Both classes</option><option value="GA1">GA1 only</option><option value="GA2">GA2 only</option></select></label></div>
   <section class="tpanel" id="tSummary"></section>
   <div class="tscroll">
     <table class="ttable">
-      <thead><tr><th style="width:24%">Student</th><th style="width:26%">Film</th><th style="width:22%">Style</th><th>Brief code</th><th class="noprint"><span class="sr">Actions</span></th></tr></thead>
+      <thead><tr><th style="width:22%">Student</th><th style="width:9%">Class</th><th style="width:24%">Film</th><th style="width:19%">Style</th><th>Brief code</th><th class="noprint"><span class="sr">Actions</span></th></tr></thead>
       <tbody id="tBody"></tbody>
     </table>
   </div>
@@ -255,8 +263,11 @@ button,input{font:inherit;color:inherit}
 
 <script>
 /* ============ Teacher settings ============ */
+const COURSES = {
+  GA1: {label:"GA1 Graphic Art 1"},
+  GA2: {label:"GA2 Graphic Art 2"}
+};
 const CONFIG = {
-  course: "GA1 Graphic Art 1",
   client: "THS Classic Cinema Series",
   eventLines: ["THS Classic Cinema Series", "Toppenish High School"],
   submitTo: "Adobe Firefly Boards"
@@ -436,8 +447,8 @@ const STYLES = [
   avoid:"A second hue sneaking in."}
 ];
 
-/* ============ Rubric (from the Project & Rubric Builder) ============ */
-const RUBRIC = [
+/* ============ Rubrics (from the Project & Rubric Builder) ============ */
+const RUBRIC_GA1 = [
  {
   "label": "Style & Grid Execution",
   "code": "GA1.4",
@@ -484,6 +495,35 @@ const RUBRIC = [
  }
 ];
 
+
+const RUBRIC_GA2 = [
+ {label:"Production Art", code:"GA2.3", std:"Advanced Digital Production", primary:true,
+  crit:"Text-free art built non-destructively across Photoshop and Illustrator shows the style’s three hallmarks on the grid",
+  d4:"Complex, efficient workflow: vector and raster work combine into professional, fully editable art, and all three hallmarks are unmistakable",
+  d3:"Art shows all three hallmarks and aligns to the grid; an Illustrator motif is placed as a Vector Smart Object; masks and adjustment layers keep the file non-destructive; no text",
+  d2:"Final art is acceptable but the workflow has destructive shortcuts, the vector element is rasterized or missing, or hallmarks read only partly",
+  d1:"Art is incomplete, text appears in the art, or the file needed heavy support"},
+ {label:"Series Layout", code:"GA2.5", std:"Layout & Publishing", primary:false,
+  crit:"InDesign layout places the art to the bleed and sets the billing block with the series paragraph styles",
+  d4:"Layout is exact and professional: every item sits on the grid, type is refined (kerning, tracking, leading), and the styles are ready for the whole series",
+  d3:"All five billing-block items use the five series paragraph styles in the series fonts with no overrides; art runs to the bleed; everything aligns to the 5×5 grid",
+  d2:"Layout works, but styles are missing or overridden, items sit off the grid, or the hierarchy is weak",
+  d1:"Layout is incomplete or ignores the grid and series specs"},
+ {label:"Client & Legal", code:"GA2.2", std:"Client Brief, Communication & Legal Practice", primary:false,
+  crit:"Works from the brief, logs client feedback and revisions, and credits every outside source in TASL format",
+  d4:"Asks clarifying questions before designing, manages revisions professionally, and keeps a complete, exact TASL log",
+  d3:"Revision log records both client check-ins and the changes made; rationale ties choices to the brief; every outside image has a complete TASL credit; no official art or actor likenesses",
+  d2:"Revision log or TASL credits are incomplete, or feedback is only partly acted on",
+  d1:"Ignores the brief or feedback, or uses unlicensed images, official art, or actor likenesses"},
+ {label:"Pre-Press & Print", code:"GA2.4", std:"Pre-Press & Output", primary:false,
+  crit:"Poster is preflighted, exported, printed, and trimmed to spec",
+  d4:"Preflights independently, catches and fixes issues before proofing, and the final print needs no reprint",
+  d3:"Preflight shows no errors; PDF/X-4 has 0.125 in bleed and crop marks; images are 300 ppi CMYK; the print is trimmed cleanly to 11 × 17",
+  d2:"Output has errors that need a reprint or correction (missing bleed, low resolution, RGB, missing fonts)",
+  d1:"Files are not output-ready"}
+];
+const RUBRICS = {GA1:RUBRIC_GA1, GA2:RUBRIC_GA2};
+
 /* ============ Style thumbnails (original, abstract) ============ */
 const THUMBS = {
  swiss:`<rect width="110" height="170" fill="#F3F3F1"/><rect x="8" y="14" width="56" height="7" fill="#151416"/><rect x="8" y="25" width="40" height="7" fill="#151416"/><rect x="8" y="36" width="48" height="7" fill="#151416"/><rect x="60" y="70" width="42" height="80" fill="#151416"/><rect x="40" y="96" width="16" height="16" fill="#D7262E"/><rect x="8" y="140" width="26" height="3" fill="#888"/><rect x="8" y="146" width="20" height="3" fill="#888"/>`,
@@ -499,11 +539,12 @@ const THUMBS = {
 };
 
 /* ============ Template diagram ============ */
-function templateSVG(labels){
+function templateSVG(labels,bleed){
   // 11x17 in at 20 px/in: margin .375 in = 7.5, gutter .25 = 5, column 1.85 in = 37, row 3.05 in = 61
   const M=7.5,G=5,C=37,R=61; let s=`<rect x="0" y="0" width="220" height="340" fill="#fff" stroke="#151416" stroke-width="1.5"/>`;
   const artH=4*R+3*G;
-  s+=`<rect x="${M}" y="${M}" width="${5*C+4*G}" height="${artH}" fill="#808080"/>`;
+  if(bleed){ s+=`<rect x="-6" y="-6" width="232" height="${M+artH+6}" fill="#808080"/><rect x="0" y="0" width="220" height="340" fill="none" stroke="#822336" stroke-width="1" stroke-dasharray="4 3"/>`; }
+  else s+=`<rect x="${M}" y="${M}" width="${5*C+4*G}" height="${artH}" fill="#808080"/>`;
   for(let r=0;r<5;r++)for(let c=0;c<5;c++){
     const x=M+c*(C+G),y=M+r*(R+G);
     s+=`<rect x="${x}" y="${y}" width="${C}" height="${R}" fill="none" stroke="${r<4?'#B0B0B0':'#822336'}" stroke-width="${r<4?.6:1}" stroke-dasharray="${r<4?'2 2':'0'}"/>`;
@@ -511,16 +552,16 @@ function templateSVG(labels){
   const ty=M+4*(R+G);
   s+=`<rect x="${M}" y="${ty}" width="${5*C+4*G}" height="${R}" fill="#822336" opacity=".1"/>`;
   s+=`<text x="110" y="${M+artH/2}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="15" fill="#fff">ARTWORK</text>`;
-  s+=`<text x="110" y="${M+artH/2+16}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" fill="#fff">Smart Object, rows 1–4</text>`;
+  s+=`<text x="110" y="${M+artH/2+16}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="10" fill="#fff">${bleed?"Rows 1–4, runs into the bleed":"Smart Object, rows 1–4"}</text>`;
   s+=`<text x="110" y="${ty+R/2+4}" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" fill="#822336">TEXT ROW</text>`;
   if(labels){
-    s+=`<text x="110" y="${ty+R/2+17}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" fill="#822336">Dynamic Text</text>`;
+    s+=`<text x="110" y="${ty+R/2+17}" text-anchor="middle" font-family="Archivo,sans-serif" font-size="9" fill="#822336">${bleed?"InDesign paragraph styles":"Dynamic Text"}</text>`;
   }
   return s;
 }
 
 /* ============ State ============ */
-let pick = {film:null, style:null, name:""};
+let pick = {film:null, style:null, name:"", course:"GA1"};
 try{ const saved=JSON.parse(localStorage.getItem("ga1poster")||"null"); if(saved) pick=Object.assign(pick,saved); }catch(e){}
 function remember(){ try{ localStorage.setItem("ga1poster",JSON.stringify(pick)); }catch(e){} }
 
@@ -538,7 +579,7 @@ function renderPickers(){
 }
 function updatePicked(){
   const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style);
-  $("picked").innerHTML = (f?`Film: <b>${esc(f.title)}</b>`:"Film: not chosen") + "<br>" + (s?`Style: <b>${esc(s.name)}</b>`:"Style: not chosen");
+  $("picked").innerHTML = (f?`Film: <b>${esc(f.title)}</b>`:"Film: not chosen") + "<br>" + (s?`Style: <b>${esc(s.name)}</b>`:"Style: not chosen") + "<br>" + `Class: <b>${esc(pick.course)}</b>`;
   $("go").disabled = !(f&&s);
 }
 $("films").addEventListener("click",e=>{const b=e.target.closest("[data-film]"); if(!b) return; pick.film=b.dataset.film; remember();
@@ -546,21 +587,24 @@ $("films").addEventListener("click",e=>{const b=e.target.closest("[data-film]");
 $("styles").addEventListener("click",e=>{const b=e.target.closest("[data-style]"); if(!b) return; pick.style=b.dataset.style; remember();
   document.querySelectorAll("[data-style]").forEach(x=>x.setAttribute("aria-pressed",x===b)); updatePicked();});
 $("who").value=pick.name||"";
+if(!COURSES[pick.course]) pick.course="GA1";
 $("who").addEventListener("input",e=>{pick.name=e.target.value; remember();});
 
 /* ============ Brief ============ */
-function briefCode(f,s){ return "GA1-POSTER-"+f.id.toUpperCase()+"-"+s.id.toUpperCase(); }
-function briefHTML(f,s,name){
+function briefCode(f,s,c){ return (c||"GA1")+"-POSTER-"+f.id.toUpperCase()+"-"+s.id.toUpperCase(); }
+function briefHTML(f,s,name,c){
+  c=COURSES[c]?c:"GA1"; const g2=c==="GA2", tag=k=>`<span class="std">${k}</span>`;
   const today=new Date().toLocaleDateString(undefined,{month:"long",day:"numeric",year:"numeric"});
   return `
-<div class="b-top"><div><b>Design Brief: Classic Film Poster</b>${esc(CONFIG.course)}</div><div><b>${esc(name||"Student name: ______________________")}</b>Issued ${esc(today)}, brief ${esc(briefCode(f,s))}</div></div>
+<div class="b-top"><div><b>Design Brief: Classic Film Poster</b>${esc(COURSES[c].label)}</div><div><b>${esc(name||"Student name: ______________________")}</b>Issued ${esc(today)}, brief ${esc(briefCode(f,s,c))}</div></div>
 <h1 class="b-title">${esc(f.title)}</h1>
 <p class="b-sub">${f.year}, directed by ${esc(f.dir)}. Style: <span>${esc(s.name)}</span></p>
 
 <section class="b-sec"><h2>The client and the job</h2>
 <p><b>Client:</b> ${esc(CONFIG.client)}. The series screens great 20th-century films for students and families who have never seen them.</p>
-<p><b>Your job:</b> Design a new poster for <i>${esc(f.title)}</i> that makes a teenager who has never heard of it want to watch it. The poster must feel like the <b>${esc(s.name)}</b> style and be built on the 5×5 grid template.</p>
-<p><b>Audience:</b> high school students and their families. <b>Purpose:</b> promote a screening and spark curiosity about an older film.</p></section>
+<p><b>Your job:</b> Design a new poster for <i>${esc(f.title)}</i> that makes a teenager who has never heard of it want to watch it. The poster must feel like the <b>${esc(s.name)}</b> style and be built on the 5×5 grid${g2?", printed, and trimmed, ready to hang":" template"}.</p>
+<p><b>Audience:</b> high school students and their families. <b>Purpose:</b> promote a screening and spark curiosity about an older film.</p>
+${g2?`<p><b>Client meetings:</b> You’ll meet the client twice: check-in 1 to approve your concept, and check-in 2 to review your draft. Record every question, request, and change in your revision log.${tag("GA2.2")}</p>`:""}</section>
 
 <section class="b-sec"><h2>Know your film</h2>
 <p>${esc(f.log)}</p>
@@ -577,7 +621,7 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <li><b>Make it yours.</b> Draw it in your style. Don’t copy how the film or its posters show it.</li>
 </ul></div>
 <p><b>Motifs to look for in ${esc(f.title)}:</b> ${esc(f.motifs)}. These are starting points. You may find a better one while you research.</p>
-<div class="note"><b>Image rule:</b> Communicate the film through objects, places, shapes, and symbols. Do not use the official poster, film stills, or photos or likenesses of the actors. Any outside image must be public domain or properly licensed, and listed in your source log.<span class="std">GA1.1</span></div></section>
+<div class="note"><b>Image rule:</b> Communicate the film through objects, places, shapes, and symbols. Do not use the official poster, film stills, or photos or likenesses of the actors. ${g2?"Any outside image must be public domain or properly licensed, and credited in TASL format (Title, Author, Source, License) in your source log.":"Any outside image must be public domain or properly licensed, and listed in your source log."}${tag(g2?"GA2.2":"GA1.1")}</div></section>
 
 <section class="b-sec"><h2>Know your style: ${esc(s.name)}</h2>
 <p><b>Where it comes from:</b> ${esc(s.origin)}.</p>
@@ -589,9 +633,23 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <h3>How this style uses the grid</h3><p>${esc(s.grid)}</p>
 <h3>Photoshop techniques that fit</h3>
 <ul>${s.ps.map(h=>`<li>${esc(h)}</li>`).join("")}</ul>
+${g2?`<h3>Illustrator</h3><p>Build at least one motif as vector art in Illustrator, then place it in your Photoshop art as a Vector Smart Object so it stays editable.</p>`:""}
 <p><b>Avoid:</b> ${esc(s.avoid)}</p></section>
 
-<section class="b-sec"><h2>Technical specs</h2>
+${g2?specsGA2():specsGA1()}
+
+${billingSec(f,name,c)}
+
+${g2?restGA2(s):restGA1(s)}
+
+<section class="b-sec"><h2>How you’ll be scored</h2>
+<p>Each row is scored 4-3-2-1 and entered as its own assignment. <b>Aim for a 3:</b> that means you met the standard on your own. A 4 goes beyond, with professional-quality work or ideas pushed further. Your style is <b>${esc(s.name)}</b>, so “the three hallmarks” means the ones listed in your style section.</p>
+${RUBRICS[c].map(r=>`<div class="rb-row"><div class="rb-head"><h3>${esc(r.label)}</h3><span class="rb-code">${esc(r.code)} ${esc(r.std)}</span>${r.primary?'<span class="rb-pr">Primary score</span>':''}</div><p class="rb-crit">${esc(r.crit)}</p><div class="rb-lv">${[["4","Exceeds",r.d4,""],["3","Meets",r.d3," m"],["2","Approaching",r.d2,""],["1","Below",r.d1,""]].map(l=>`<div class="rb-l${l[3]}"><div class="rb-n"><b>${l[0]}</b>${l[1]}</div>${esc(l[2])}</div>`).join("")}</div></div>`).join("")}
+</section>
+
+<p class="b-foot">Toppenish High School CTE, ${esc(COURSES[c].label)}. Standards are scored 4-3-2-1. Deadlines and work habits are scored separately under 21C.</p>`;
+}
+function specsGA1(){ return `<section class="b-sec"><h2>Technical specs</h2>
 <div class="two"><table class="spec"><tbody>
 <tr><td>Document</td><td>11 × 17 in poster template (provided). Do not change the size, margins, guides, or grid.</td></tr>
 <tr><td>Grid</td><td>5 columns × 5 rows, 0.375 in margins, 0.25 in gutters. Each module is 1.85 × 3.05 in.</td></tr>
@@ -599,11 +657,20 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <tr><td>Text row</td><td>Row 5 only, using the template’s Dynamic Text. Keep all type live (never rasterize it).</td></tr>
 <tr><td>Text row content</td><td>The standard billing block in the next section. Only the tagline is your own writing.</td></tr>
 </tbody></table>
-<svg viewBox="0 0 220 340" role="img" aria-label="Template diagram">${templateSVG(true)}</svg></div></section>
-
-${billingSec(f,name)}
-
-<section class="b-sec"><h2>Requirements checklist</h2>
+<svg viewBox="0 0 220 340" role="img" aria-label="Template diagram">${templateSVG(true)}</svg></div></section>`; }
+function specsGA2(){ return `<section class="b-sec"><h2>Technical specs</h2>
+<div class="two"><table class="spec"><tbody>
+<tr><td>Art file (Photoshop)</td><td>11.25 × 13.45 in, 300 ppi, CMYK. Covers rows 1–4 plus 0.125 in bleed on the top, left, and right. Pure artwork only: no words, letters, or numbers.</td></tr>
+<tr><td>Art file guides</td><td>Trim at 0.125 in from the top, left, and right edges. First column starts 0.5 in from the left edge (0.125 in bleed + 0.375 in margin). Columns 1.85 in, gutters 0.25 in.</td></tr>
+<tr><td>Vector motif (Illustrator)</td><td>At least one motif built in Illustrator and placed in Photoshop as a Vector Smart Object.</td></tr>
+<tr><td>Layout (InDesign)</td><td>11 × 17 in, 0.125 in bleed on all sides, 0.375 in margins. Layout &gt; Create Guides: 5 rows, 5 columns, 0.25 in gutters, fit to margins.</td></tr>
+<tr><td>Art placement</td><td>Place the art file so its top-left corner sits on the bleed corner. It fills rows 1–4 and runs off the top, left, and right edges.</td></tr>
+<tr><td>Text row</td><td>Row 5, set in InDesign with the five series paragraph styles (next section). Keep all type live.</td></tr>
+<tr><td>Print file</td><td>PDF/X-4 with crop marks and 0.125 in bleed.</td></tr>
+<tr><td>Output</td><td>Printed on 12 × 18 in stock on the Canon imagePRESS C710, then trimmed to 11 × 17 in on the Duplo DC-618.</td></tr>
+</tbody></table>
+<svg viewBox="-8 -8 236 356" role="img" aria-label="Layout diagram with bleed">${templateSVG(true,true)}</svg></div></section>`; }
+function restGA1(s){ return `<section class="b-sec"><h2>Requirements checklist</h2>
 <ul class="check">
 <li>Poster clearly feels like the ${esc(s.name)} style and shows all three hallmarks.</li>
 <li>Design choices fit the audience and purpose, with clear hierarchy in the text row.<span class="std">GA1.1</span></li>
@@ -635,31 +702,64 @@ ${billingSec(f,name)}
 <li>Design rationale, 3–4 sentences: Who is the audience? What is the poster’s purpose? How do your style and grid choices fit this film?<span class="std">GA1.1</span></li>
 </ul>
 <p><b>My tagline idea:</b></p><div class="write"></div>
-<p style="margin-top:14px"><b>My two motifs:</b></p><div class="write"></div></section>
+<p style="margin-top:14px"><b>My two motifs:</b></p><div class="write"></div></section>`; }
+function restGA2(s){ const tag=k=>`<span class="std">${k}</span>`; return `<section class="b-sec"><h2>Requirements checklist</h2>
+<ul class="check">
+<li>Poster clearly feels like the ${esc(s.name)} style and shows all three hallmarks.</li>
+<li>Concept approved at client check-in 1 and draft reviewed at check-in 2, with both recorded in your revision log.${tag("GA2.2")}</li>
+<li>Every outside image has a complete TASL credit; no official poster art, film stills, or actor likenesses.${tag("GA2.2")}</li>
+<li>The artwork has no text at all: no words, letters, or numbers.${tag("GA2.3")}</li>
+<li>An Illustrator motif is placed as a Vector Smart Object, with at least one layer mask and one adjustment layer, and nothing is rasterized.${tag("GA2.3")}</li>
+<li>Key edges in your artwork line up with the grid as described for your style.${tag("GA2.3")}</li>
+<li>The billing block has all five items, each set with its series paragraph style and no overrides.${tag("GA2.5")}</li>
+<li>The art runs into the bleed on the top, left, and right, and everything else sits on the 5×5 grid.${tag("GA2.5")}</li>
+<li>The Preflight panel shows no errors, and the PDF/X-4 has crop marks and bleed.${tag("GA2.4")}</li>
+<li>The poster is printed on the imagePRESS and trimmed cleanly to 11 × 17 on the Duplo.${tag("GA2.4")}</li>
+</ul></section>
 
-<section class="b-sec"><h2>How you’ll be scored</h2>
-<p>Each row is scored 4-3-2-1 and entered as its own assignment. <b>Aim for a 3:</b> that means you met the standard on your own. A 4 goes beyond, with professional-quality work or ideas pushed further. Your style is <b>${esc(s.name)}</b>, so “the three hallmarks” means the ones listed in your style section.</p>
-${RUBRIC.map(r=>`<div class="rb-row"><div class="rb-head"><h3>${esc(r.label)}</h3><span class="rb-code">${esc(r.code)} ${esc(r.std)}</span>${r.primary?'<span class="rb-pr">Primary score</span>':''}</div><p class="rb-crit">${esc(r.crit)}</p><div class="rb-lv">${[["4","Exceeds",r.d4,""],["3","Meets",r.d3," m"],["2","Approaching",r.d2,""],["1","Below",r.d1,""]].map(l=>`<div class="rb-l${l[3]}"><div class="rb-n"><b>${l[0]}</b>${l[1]}</div>${esc(l[2])}</div>`).join("")}</div></div>`).join("")}
-</section>
+<section class="b-sec"><h2>Process</h2>
+<ol>
+<li><b>Clarify the brief.</b> Write questions for the client. Record the answers in your revision log.</li>
+<li><b>Research.</b> Watch the trailer, list 10 images, objects, or moods, choose 2 motifs, and draft your tagline.</li>
+<li><b>Concepts.</b> Sketch 3 thumbnails on a 5×5 grid sheet with bleed. Pitch your strongest at client check-in 1.</li>
+<li><b>Art in Photoshop.</b> Set up the full-bleed art file and build your composition non-destructively.</li>
+<li><b>Vector in Illustrator.</b> Build your motif and place it as a Vector Smart Object.</li>
+<li><b>Client check-in 2.</b> Show your draft, log the feedback, and revise.</li>
+<li><b>Layout in InDesign.</b> Place the art to the bleed and set the billing block with the series paragraph styles.</li>
+<li><b>Preflight and proof.</b> Fix every preflight error, export PDF/X-4, and check a letter-size proof.</li>
+<li><b>Print and trim.</b> Print on the imagePRESS and trim on the Duplo. You need a 3 on the GA2.1 check-off for each machine to run it on your own.</li>
+<li><b>Submit.</b> Post your files and logs to ${esc(CONFIG.submitTo)} and turn in your printed poster.</li>
+</ol></section>
 
-<p class="b-foot">Toppenish High School CTE, ${esc(CONFIG.course)}. Standards are scored 4-3-2-1. Deadlines and work habits are scored separately under 21C.</p>`;
-}
-function billingSec(f,name){
+<section class="b-sec"><h2>Deliverables</h2>
+<ul>
+<li>Photoshop art file (.psd) with Smart Objects intact, and the Illustrator file (.ai) for your motif.${tag("GA2.3")}</li>
+<li>InDesign package: a folder with the .indd file, links, and fonts.${tag("GA2.5")}</li>
+<li>Print PDF (PDF/X-4 with crop marks and bleed).${tag("GA2.4")}</li>
+<li>Printed poster, trimmed to 11 × 17.${tag("GA2.4")}</li>
+<li>Revision log: client questions, check-ins 1 and 2, and critique notes.${tag("GA2.2")}</li>
+<li>TASL source log for any outside image.${tag("GA2.2")}</li>
+<li>Design rationale, 3–4 sentences: How do your style, motif, and layout choices answer the brief?${tag("GA2.2")}</li>
+</ul>
+<p><b>My tagline idea:</b></p><div class="write"></div>
+<p style="margin-top:14px"><b>My two motifs:</b></p><div class="write"></div></section>`; }
+function billingSec(f,name,c){
+  const g2=c==="GA2";
   const credit="A film by "+f.dir, meta=f.year+"  |  "+(COUNTRY[f.id]||"");
   const len=f.title.length, size=len<=10?11:len<=14?9:len<=20?7.2:5.8;
   const who=name||"Your Name";
   return `<section class="b-sec"><h2>Your billing block</h2>
-<p>Every poster in the series uses the same text block in row 5. Type everything exactly as shown. The only words you write yourself are the tagline.</p>
+<p>Every poster in the series uses the same text block in row 5. Type everything exactly as shown. The only words you write yourself are the tagline.${g2?" Set it in InDesign with one paragraph style per item, named exactly as listed, so every GA2 poster shares the same styles.":""}</p>
 <div class="bb" role="img" aria-label="Billing block layout for ${esc(f.title)}">
  <div class="bb-l"><div class="bb-title" style="font-size:${size}cqw">${esc(f.title)}</div><div class="bb-tag">Your tagline goes here (8 words or fewer)</div></div>
  <div class="bb-r"><div>${esc(credit)}<br>${esc(meta)}</div><div class="bb-ev"><b>${esc(CONFIG.eventLines[0])}</b><br>${esc(CONFIG.eventLines[1])}</div><div class="bb-me">Poster design: ${esc(who)}</div></div>
 </div>
 <table class="spec bb-spec"><tbody>
-<tr><td><span class="bb-n">1</span>Title</td><td>${esc(f.title.toUpperCase())}</td><td><b>Archivo ExtraCondensed Black</b>, all caps. Largest type on the poster. Fills the width of columns 1–3, about 72–120 pt. It may break onto two lines.</td></tr>
-<tr><td><span class="bb-n">2</span>Tagline</td><td>Your own, 8 words or fewer</td><td><b>Georgia Italic</b>, 18–24 pt, directly under the title.</td></tr>
-<tr><td><span class="bb-n">3</span>Film credit</td><td>${esc(credit.toUpperCase())}<br>${esc(meta)}</td><td><b>Archivo Regular</b>, 10–12 pt, all caps, tracking +100, columns 4–5.</td></tr>
-<tr><td><span class="bb-n">4</span>Event</td><td>${esc(CONFIG.eventLines[0].toUpperCase())}<br>${esc(CONFIG.eventLines[1].toUpperCase())}</td><td>Same size as the film credit. First line <b>Archivo Bold</b>, second line <b>Archivo Regular</b>, with a 1 pt rule above.</td></tr>
-<tr><td><span class="bb-n">5</span>Designer credit</td><td>Poster design: ${esc(who)}</td><td><b>Archivo Regular</b>, 8–9 pt, sentence case, sitting on the bottom edge of the row.</td></tr>
+<tr><td><span class="bb-n">1</span>Title</td><td>${esc(f.title.toUpperCase())}</td><td><b>Archivo ExtraCondensed Black</b>, all caps. Largest type on the poster. Fills the width of columns 1–3, about 72–120 pt. It may break onto two lines.${g2?` Paragraph style: <b>BB Title</b>.`:""}</td></tr>
+<tr><td><span class="bb-n">2</span>Tagline</td><td>Your own, 8 words or fewer</td><td><b>Georgia Italic</b>, 18–24 pt, directly under the title.${g2?` Paragraph style: <b>BB Tagline</b>.`:""}</td></tr>
+<tr><td><span class="bb-n">3</span>Film credit</td><td>${esc(credit.toUpperCase())}<br>${esc(meta)}</td><td><b>Archivo Regular</b>, 10–12 pt, all caps, tracking +100, columns 4–5.${g2?` Paragraph style: <b>BB Credit</b>.`:""}</td></tr>
+<tr><td><span class="bb-n">4</span>Event</td><td>${esc(CONFIG.eventLines[0].toUpperCase())}<br>${esc(CONFIG.eventLines[1].toUpperCase())}</td><td>Same size as the film credit. First line <b>Archivo Bold</b>, second line <b>Archivo Regular</b>, with a 1 pt rule above.${g2?` Paragraph style: <b>BB Event</b>.`:""}</td></tr>
+<tr><td><span class="bb-n">5</span>Designer credit</td><td>Poster design: ${esc(who)}</td><td><b>Archivo Regular</b>, 8–9 pt, sentence case, sitting on the bottom edge of the row.${g2?` Paragraph style: <b>BB Designer</b>.`:""}</td></tr>
 </tbody></table>
 <h3>Alignment rules</h3>
 <ul>
@@ -685,7 +785,7 @@ function billingSec(f,name){
 }
 function showBrief(){
   const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style); if(!f||!s) return;
-  $("brief").innerHTML=briefHTML(f,s,pick.name.trim());
+  $("brief").innerHTML=briefHTML(f,s,pick.name.trim(),pick.course);
   $("briefWrap").hidden=false; $("toolMsg").textContent="";
   $("briefWrap").scrollIntoView({behavior:"smooth"});
 }
@@ -713,14 +813,19 @@ try{ roster=JSON.parse(localStorage.getItem(TKEY)||"[]")||[]; }catch(e){ roster=
 function saveRoster(){ try{ localStorage.setItem(TKEY,JSON.stringify(roster)); }catch(e){ tMsg("Couldn’t save in this browser. Download a backup so nothing is lost."); } }
 function tMsg(t){ $("tMsg").textContent=t; clearTimeout(tMsg.t); tMsg.t=setTimeout(()=>$("tMsg").textContent="",4000); }
 const norm=s=>String(s||"").trim().replace(/\s+/g," ");
+roster.forEach(r=>{ if(!r.course) r.course="GA1"; });
 const findFilm=v=>{ v=norm(v).toLowerCase(); return FILMS.find(f=>f.id===v||f.title.toLowerCase()===v); };
 const findStyle=v=>{ v=norm(v).toLowerCase(); return STYLES.find(s=>s.id===v||s.name.toLowerCase()===v); };
-function rowCode(r){ const f=FILMS.find(x=>x.id===r.film), s=STYLES.find(x=>x.id===r.style); return f&&s?briefCode(f,s):""; }
+function rowCode(r){ const f=FILMS.find(x=>x.id===r.film), s=STYLES.find(x=>x.id===r.style); return f&&s?briefCode(f,s,r.course||"GA1"):""; }
+let tFilter="all";
+const shown=()=>roster.map((r,i)=>[r,i]).filter(([r])=>tFilter==="all"||(r.course||"GA1")===tFilter);
 function renderTracker(){
   const body=$("tBody");
-  if(!roster.length){ body.innerHTML=`<tr><td colspan="5" style="color:var(--muted);padding:18px">No students yet. Paste your roster above.</td></tr>`; }
-  else body.innerHTML=roster.map((r,i)=>`<tr class="${r.film&&r.style?"":"none"}">
+  const rows=shown();
+  if(!rows.length){ body.innerHTML=`<tr><td colspan="6" style="color:var(--muted);padding:18px">No students ${tFilter==="all"?"yet":"in "+tFilter+" yet"}. Paste your roster above.</td></tr>`; }
+  else body.innerHTML=rows.map(([r,i])=>`<tr class="${r.film&&r.style?"":"none"}">
     <td><input type="text" data-i="${i}" data-k="name" value="${esc(r.name)}" aria-label="Student name"></td>
+    <td><select data-i="${i}" data-k="course" aria-label="Class for ${esc(r.name)}">${Object.keys(COURSES).map(k=>`<option value="${k}"${(r.course||"GA1")===k?" selected":""}>${k}</option>`).join("")}</select></td>
     <td><select data-i="${i}" data-k="film" aria-label="Film for ${esc(r.name)}"><option value="">Not chosen</option>${FILMS.map(f=>`<option value="${f.id}"${r.film===f.id?" selected":""}>${esc(f.title)} (${f.year})</option>`).join("")}</select></td>
     <td><select data-i="${i}" data-k="style" aria-label="Style for ${esc(r.name)}"><option value="">Not chosen</option>${STYLES.map(s=>`<option value="${s.id}"${r.style===s.id?" selected":""}>${esc(s.name)}</option>`).join("")}</select></td>
     <td class="code">${esc(rowCode(r))}</td>
@@ -728,10 +833,11 @@ function renderTracker(){
   renderSummary();
 }
 function renderSummary(){
-  const done=roster.filter(r=>r.film&&r.style), missing=roster.filter(r=>!(r.film&&r.style));
-  const count=(key,list,label)=>list.map(x=>[x,roster.filter(r=>r[key]===x.id).length]).filter(x=>x[1]).map(x=>`<span class="tchip"><b>${x[1]}</b> ${esc(x[0][label])}</span>`).join("");
+  const set=shown().map(([r])=>r);
+  const done=set.filter(r=>r.film&&r.style), missing=set.filter(r=>!(r.film&&r.style));
+  const count=(key,list,label)=>list.map(x=>[x,set.filter(r=>r[key]===x.id).length]).filter(x=>x[1]).map(x=>`<span class="tchip"><b>${x[1]}</b> ${esc(x[0][label])}</span>`).join("");
   $("tSummary").innerHTML=`<h2>Class summary</h2>
-    <p class="tstats"><b>${done.length}</b> of <b>${roster.length}</b> students have a film and a style.</p>
+    <p class="tstats"><b>${done.length}</b> of <b>${set.length}</b> ${tFilter==="all"?"":tFilter+" "}students have a film and a style.</p>
     ${missing.length?`<p class="tstats">Still choosing: ${missing.map(r=>esc(r.name)).join(", ")}</p>`:""}
     <div class="tchips" aria-label="Film counts">${count("film",FILMS,"title")||'<span class="tchip">No films chosen yet</span>'}</div>
     <div class="tchips" aria-label="Style counts">${count("style",STYLES,"name")||'<span class="tchip">No styles chosen yet</span>'}</div>`;
@@ -744,23 +850,24 @@ $("tBody").addEventListener("change",e=>{
 $("tBody").addEventListener("click",e=>{
   const d=e.target.closest("[data-del]"), o=e.target.closest("[data-open]");
   if(d){ const r=roster[+d.dataset.del]; if(confirm("Remove "+(r.name||"this student")+" from the list?")){ roster.splice(+d.dataset.del,1); saveRoster(); renderTracker(); } }
-  if(o){ const r=roster[+o.dataset.open]; pick={film:r.film,style:r.style,name:r.name}; remember(); $("who").value=r.name; renderPickers(); location.hash=""; route(); showBrief(); }
+  if(o){ const r=roster[+o.dataset.open]; pick={film:r.film,style:r.style,name:r.name,course:r.course||"GA1"}; remember(); $("who").value=r.name; renderPickers(); history.replaceState(null,"","#"+pick.course); route(); showBrief(); }
 });
 $("tAddBtn").addEventListener("click",()=>{
   const have=new Set(roster.map(r=>r.name.toLowerCase())); let n=0;
-  $("tAdd").value.split(/\r?\n/).map(norm).filter(Boolean).forEach(name=>{ if(!have.has(name.toLowerCase())){ roster.push({name,film:"",style:""}); have.add(name.toLowerCase()); n++; } });
+  $("tAdd").value.split(/\r?\n/).map(norm).filter(Boolean).forEach(name=>{ if(!have.has(name.toLowerCase())){ roster.push({name,course:$("tAddCls").value,film:"",style:""}); have.add(name.toLowerCase()); n++; } });
   $("tAdd").value=""; saveRoster(); renderTracker(); tMsg(n?`Added ${n} student${n>1?"s":""}.`:"Those names are already on the list.");
 });
+$("tFilter").addEventListener("change",e=>{ tFilter=e.target.value; if(tFilter!=="all") $("tAddCls").value=tFilter; renderTracker(); });
 $("tSort").addEventListener("click",()=>{ roster.sort((a,b)=>a.name.localeCompare(b.name)); saveRoster(); renderTracker(); });
-function rowsOut(){ return roster.map(r=>{ const f=FILMS.find(x=>x.id===r.film), s=STYLES.find(x=>x.id===r.style); return [r.name, f?f.title:"", s?s.name:"", rowCode(r)]; }); }
+function rowsOut(){ return shown().map(([r])=>{ const f=FILMS.find(x=>x.id===r.film), s=STYLES.find(x=>x.id===r.style); return [r.name, r.course||"GA1", f?f.title:"", s?s.name:"", rowCode(r)]; }); }
 $("tCopy").addEventListener("click",async()=>{
-  const text=[["Student","Film","Style","Brief code"],...rowsOut()].map(r=>r.map(c=>String(c).replace(/\t/g," ")).join("\t")).join("\n");
+  const text=[["Student","Class","Film","Style","Brief code"],...rowsOut()].map(r=>r.map(c=>String(c).replace(/\t/g," ")).join("\t")).join("\n");
   try{ await navigator.clipboard.writeText(text); tMsg("Copied. Paste into Google Sheets."); }
   catch(e){ const ta=document.createElement("textarea"); ta.value=text; document.body.append(ta); ta.select(); let ok=false; try{ ok=document.execCommand("copy"); }catch(x){} ta.remove(); tMsg(ok?"Copied. Paste into Google Sheets.":"Copy didn’t work here. Use Download backup instead."); }
 });
 $("tCsv").addEventListener("click",async()=>{
   const q=c=>/[",\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':String(c);
-  const csv=[["Student","Film","Style","Brief code"],...rowsOut()].map(r=>r.map(q).join(",")).join("\n");
+  const csv=[["Student","Class","Film","Style","Brief code"],...rowsOut()].map(r=>r.map(q).join(",")).join("\n");
   const file="film-poster-briefs-"+new Date().toISOString().slice(0,10)+".csv";
   let dl=null; try{ dl = window.claude ? await claude.use("downloads") : null; }catch(e){}
   if(dl){ try{ await dl.save({filename:file,data:csv}); tMsg("Saved."); }catch(e){ if(!e||e.code!=="declined") tMsg("The download didn’t work here."); } }
@@ -778,10 +885,12 @@ $("tImport").addEventListener("change",async e=>{
   const f=e.target.files[0]; if(!f) return;
   const rows=parseRows(await f.text()); if(rows.length&&/^(student|name)$/i.test(rows[0][0])) rows.shift();
   let added=0, updated=0, skipped=0;
-  rows.forEach(c=>{ const name=c[0]; if(!name) return; const fm=findFilm(c[1]), st=findStyle(c[2]);
+  rows.forEach(c=>{ const name=c[0]; if(!name) return;
+    let cls=null; if(/^GA[12]$/i.test(c[1]||"")){ cls=c[1].toUpperCase(); c=[c[0],c[2],c[3]]; }
+    const fm=findFilm(c[1]), st=findStyle(c[2]);
     if((c[1]&&!fm)||(c[2]&&!st)) skipped++;
     const ex=roster.find(r=>r.name.toLowerCase()===name.toLowerCase());
-    if(ex){ if(fm) ex.film=fm.id; if(st) ex.style=st.id; updated++; } else { roster.push({name,film:fm?fm.id:"",style:st?st.id:""}); added++; } });
+    if(ex){ if(fm) ex.film=fm.id; if(st) ex.style=st.id; if(cls) ex.course=cls; updated++; } else { roster.push({name,course:cls||$("tAddCls").value,film:fm?fm.id:"",style:st?st.id:""}); added++; } });
   saveRoster(); renderTracker(); e.target.value="";
   tMsg(`Imported: ${added} added, ${updated} updated${skipped?`, ${skipped} with a film or style name that didn’t match`:""}.`);
 });
@@ -789,10 +898,15 @@ $("tPrint").addEventListener("click",()=>{ try{ window.print(); }catch(e){ tMsg(
 $("tClear").addEventListener("click",()=>{ if(roster.length && confirm("Clear the whole list? Download a backup first if you might need it.")){ roster=[]; saveRoster(); renderTracker(); } });
 
 function route(){
-  const teacher=location.hash==="#teacher";
+  const h=location.hash.replace(/^#/,"").toUpperCase();
+  const teacher=h==="TEACHER";
   $("teacherView").hidden=!teacher; $("studentView").hidden=teacher;
-  if(teacher){ $("briefWrap").hidden=true; renderTracker(); document.title="Brief Tracker"; }
-  else document.title="Classic Film Poster: Design Brief Generator";
+  if(teacher){ $("briefWrap").hidden=true; renderTracker(); document.title="Brief Tracker"; return; }
+  const c=COURSES[h]?h:"GA1";
+  if(pick.course!==c){ pick.course=c; remember(); $("briefWrap").hidden=true; }
+  $("clsBadge").textContent=COURSES[c].label;
+  updatePicked();
+  document.title="Classic Film Poster: "+c+" Design Brief";
 }
 window.addEventListener("hashchange",route);
 
