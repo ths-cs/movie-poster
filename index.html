@@ -106,6 +106,17 @@ button,input{font:inherit;color:inherit}
 .note{background:#F3F2F0;border-left:4px solid #822336;padding:10px 14px;margin:10px 0}
 .write{border-bottom:1px solid #9A979D;height:28px}
 .trailer a{color:#822336;font-weight:700;overflow-wrap:anywhere}
+.bb{container-type:inline-size;border:1.5px solid #151416;background:#fff;color:#151416;margin:12px 0 16px;padding:2.2cqw;display:grid;grid-template-columns:minmax(0,6.05fr) minmax(0,3.95fr);column-gap:2.44%;min-height:20cqw;background-origin:content-box;background-clip:content-box;background-image:repeating-linear-gradient(90deg,transparent 0 18.05%,rgba(130,35,54,.07) 18.05% 20.49%)}
+.bb-l{display:flex;flex-direction:column;justify-content:flex-start}
+.bb-title{font-family:"Archivo",Impact,sans-serif;font-variation-settings:"wdth" 62;font-weight:900;text-transform:uppercase;line-height:.88;letter-spacing:-.005em;overflow-wrap:anywhere}
+.bb-tag{font-family:Georgia,serif;font-style:italic;font-size:2.4cqw;margin-top:1.2cqw;color:#5C5960}
+.bb-r{display:flex;flex-direction:column;font-family:"Archivo",Arial,sans-serif;font-size:1.45cqw;letter-spacing:.08em;text-transform:uppercase;line-height:1.5}
+.bb-ev{border-top:1px solid #151416;margin-top:.9cqw;padding-top:.9cqw}
+.bb-me{margin-top:auto;padding-top:1.5cqw;text-transform:none;letter-spacing:0;font-size:1.25cqw;color:#5C5960}
+.bb-n{display:inline-block;min-width:1.5em;height:1.5em;line-height:1.5em;border-radius:50%;background:#822336;color:#fff;text-align:center;font-size:12px;font-weight:700;font-family:Arial,sans-serif;font-style:normal;letter-spacing:0;margin-right:6px;vertical-align:middle}
+.bb-spec td:first-child{width:22%;white-space:nowrap}
+.bb-spec td:nth-child(2){width:36%}
+.bb-spec td:nth-child(2){font-weight:700}
 .b-foot{margin-top:28px;font-size:12px;color:#5C5960}
 .rb-row{border:1px solid #CFCDD1;border-radius:4px;padding:12px 14px;margin:12px 0;break-inside:avoid}
 .rb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
@@ -245,7 +256,7 @@ button,input{font:inherit;color:inherit}
 const CONFIG = {
   course: "GA1 Graphic Art 1",
   client: "THS Classic Cinema Series",
-  eventLine: "Classic Cinema Night at Toppenish High School",
+  eventLines: ["THS Classic Cinema Series", "Toppenish High School"],
   submitTo: "Adobe Firefly Boards"
 };
 
@@ -312,6 +323,13 @@ const FILMS = [
   themes:"evolution, technology, the unknown",
   motifs:"a black monolith, a glowing red camera eye, a spinning space station, planets aligning, a starfield"}
 ];
+
+/* ============ Production country (for the billing block) ============ */
+const COUNTRY = {
+  general:"USA", metropolis:"Germany", modern:"USA", casablanca:"USA", bicycle:"Italy",
+  dayearth:"USA", singin:"USA", rearwindow:"USA", samurai:"Japan", godzilla:"Japan",
+  angry:"USA", nbnw:"USA", lawrence:"UK", strangelove:"UK/USA", "2001":"UK/USA"
+};
 
 /* ============ Trailers (teacher-previewed YouTube links) ============ */
 const TRAILERS = {
@@ -436,8 +454,8 @@ const RUBRIC = [
   "primary": false,
   "crit": "Poster communicates the film to a teen audience through a clear text-row hierarchy, a design rationale, and imagery that follows the image rule",
   "d4": "Rationale justifies style, motif, and type choices for this film and audience; hierarchy reads instantly; every outside source is licensed and logged",
-  "d3": "Text row has all four required items with clear hierarchy (title largest); rationale names the audience and purpose; no official art, stills, or actor likenesses; outside images are logged",
-  "d2": "Hierarchy is unclear or a required text item is missing, the rationale is vague, or the source log is incomplete",
+  "d3": "Text row has all five billing-block items with clear hierarchy (title largest); rationale names the audience and purpose; no official art, stills, or actor likenesses; outside images are logged",
+  "d2": "Hierarchy is unclear or a billing-block item is missing, the rationale is vague, or the source log is incomplete",
   "d1": "Ignores audience or purpose, or uses official poster art, film stills, or actor likenesses"
  },
  {
@@ -567,14 +585,17 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <tr><td>Grid</td><td>5 columns × 5 rows, 0.375 in margins, 0.25 in gutters. Each module is 1.85 × 3.05 in.</td></tr>
 <tr><td>Artwork area</td><td>Rows 1–4, inside the gray Smart Object (about 10.25 × 12.95 in). Double-click its thumbnail to open it and build your art there.</td></tr>
 <tr><td>Text row</td><td>Row 5 only, using the template’s Dynamic Text. Keep all type live (never rasterize it).</td></tr>
-<tr><td>Text row content</td><td>Film title (largest), an original tagline you write (8 words or fewer), “Directed by ${esc(f.dir)}, ${f.year}”, and “${esc(CONFIG.eventLine)}”.</td></tr>
+<tr><td>Text row content</td><td>The standard billing block in the next section. Only the tagline is your own writing.</td></tr>
 </tbody></table>
 <svg viewBox="0 0 220 340" role="img" aria-label="Template diagram">${templateSVG(true)}</svg></div></section>
+
+${billingSec(f,name)}
 
 <section class="b-sec"><h2>Requirements checklist</h2>
 <ul class="check">
 <li>Poster clearly feels like the ${esc(s.name)} style and shows all three hallmarks.</li>
 <li>Design choices fit the audience and purpose, with clear hierarchy in the text row.<span class="std">GA1.1</span></li>
+<li>The text row has all five billing-block items, typed exactly as shown, with the title largest and nothing crossing from column 3 into column 4.<span class="std">GA1.1</span></li>
 <li>All artwork is inside the Smart Object, which stays a Smart Object (never rasterized or flattened).<span class="std">GA1.3</span></li>
 <li>Inside the Smart Object, layers are named and grouped, and you use at least one layer mask and one adjustment layer.<span class="std">GA1.3</span></li>
 <li>At least one element is built with the Pen tool or shape tools, and at least one style technique from the list above is used.<span class="std">GA1.4</span></li>
@@ -588,7 +609,7 @@ ${TRAILERS[f.id]?`<p class="trailer"><b>Watch the trailer:</b> <a href="${esc(TR
 <li><b>Research.</b> Read about the film and watch a teacher-approved trailer or clip. List 10 images, objects, or moods you notice.</li>
 <li><b>Thumbnails.</b> Sketch 3 different ideas on a 5×5 grid sheet. Star the strongest.</li>
 <li><b>Build the art.</b> Open the Smart Object and create your artwork using your style’s techniques.</li>
-<li><b>Set the type.</b> Fill the text row with Dynamic Text and build a clear hierarchy.</li>
+<li><b>Set the type.</b> Build your billing block in the text row with Dynamic Text, following the layout and sizes in your brief.</li>
 <li><b>Critique.</b> Trade with a classmate and check each other’s poster against this brief.</li>
 <li><b>Revise and submit.</b> Make changes, export, and post to ${esc(CONFIG.submitTo)}.</li>
 </ol></section>
@@ -609,6 +630,31 @@ ${RUBRIC.map(r=>`<div class="rb-row"><div class="rb-head"><h3>${esc(r.label)}</h
 </section>
 
 <p class="b-foot">Toppenish High School CTE, ${esc(CONFIG.course)}. Standards are scored 4-3-2-1. Deadlines and work habits are scored separately under 21C.</p>`;
+}
+function billingSec(f,name){
+  const credit="A film by "+f.dir, meta=f.year+"  |  "+(COUNTRY[f.id]||"");
+  const len=f.title.length, size=len<=10?11:len<=14?9:len<=20?7.2:5.8;
+  const who=name||"Your Name";
+  return `<section class="b-sec"><h2>Your billing block</h2>
+<p>Every poster in the series uses the same text block in row 5. Type everything exactly as shown. The only words you write yourself are the tagline.</p>
+<div class="bb" role="img" aria-label="Billing block layout for ${esc(f.title)}">
+ <div class="bb-l"><div class="bb-title" style="font-size:${size}cqw">${esc(f.title)}</div><div class="bb-tag">Your tagline goes here (8 words or fewer)</div></div>
+ <div class="bb-r"><div>${esc(credit)}<br>${esc(meta)}</div><div class="bb-ev"><b>${esc(CONFIG.eventLines[0])}</b><br>${esc(CONFIG.eventLines[1])}</div><div class="bb-me">Poster design: ${esc(who)}</div></div>
+</div>
+<table class="spec bb-spec"><tbody>
+<tr><td><span class="bb-n">1</span>Title</td><td>${esc(f.title.toUpperCase())}</td><td>Largest type on the poster. Fills the width of columns 1–3, about 72–120 pt. It may break onto two lines.</td></tr>
+<tr><td><span class="bb-n">2</span>Tagline</td><td>Your own, 8 words or fewer</td><td>18–24 pt, directly under the title.</td></tr>
+<tr><td><span class="bb-n">3</span>Film credit</td><td>${esc(credit.toUpperCase())}<br>${esc(meta)}</td><td>10–12 pt, all caps, letter-spaced, columns 4–5.</td></tr>
+<tr><td><span class="bb-n">4</span>Event</td><td>${esc(CONFIG.eventLines[0].toUpperCase())}<br>${esc(CONFIG.eventLines[1].toUpperCase())}</td><td>Same size as the film credit, first line bold, with a thin rule above it.</td></tr>
+<tr><td><span class="bb-n">5</span>Designer credit</td><td>Poster design: ${esc(who)}</td><td>8–9 pt, sitting on the bottom edge of the row.</td></tr>
+</tbody></table>
+<h3>Alignment rules</h3>
+<ul>
+<li>The top of the title and the first line of the film credit sit at the same height.</li>
+<li>The designer credit sits on the bottom edge of the text row.</li>
+<li>Nothing crosses the gutter between column 3 and column 4.</li>
+</ul>
+<p>Your type families still follow your style’s type guidance. The positions and sizes stay the same for everyone.</p></section>`;
 }
 function showBrief(){
   const f=FILMS.find(x=>x.id===pick.film), s=STYLES.find(x=>x.id===pick.style); if(!f||!s) return;
